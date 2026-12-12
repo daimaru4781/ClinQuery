@@ -9,42 +9,47 @@ public static class PatientEndpoints
 
     public static IEndpointRouteBuilder MapPatientEndpoints(this IEndpointRouteBuilder app)
     {
-        // 例: GET /api/patients?gender=F&minAge=40&conditionCode=44054006&page=1&pageSize=20&sortBy=age&sortDir=desc
-        app.MapGet("/api/patients", async (
+        // 段階4：条件ビルダーで作った条件（JSON）で検索する
+        app.MapPost("/api/patients/search", (
+            PatientSearchRequest request,
+            PatientRepository repository,
+            CancellationToken ct) => SearchAsync(request, repository, ct));
+
+        // 段階2：固定の条件で検索する（curl で試しやすいので残しておく）
+        // 例: GET /api/patients?gender=F&minAge=40&conditionCode=44054006&sortBy=age&sortDir=desc
+        app.MapGet("/api/patients", (
             [AsParameters] PatientSearchQuery query,
             PatientRepository repository,
-            CancellationToken ct) =>
-        {
-            var errors = Validate(query);
-            if (errors.Count > 0)
-            {
-                return Results.ValidationProblem(errors);
-            }
-
-            var result = await repository.SearchAsync(query, ct);
-            return Results.Ok(result);
-        });
+            CancellationToken ct) => SearchAsync(query.ToRequest(), repository, ct));
 
         return app;
     }
 
-    private static Dictionary<string, string[]> Validate(PatientSearchQuery q)
+    private static async Task<IResult> SearchAsync(
+        PatientSearchRequest request, PatientRepository repository, CancellationToken ct)
+    {
+        var errors = ValidatePaging(request);
+        foreach (var (key, messages) in CriteriaValidator.Validate(request.Criteria))
+        {
+            errors[key] = messages;
+        }
+        if (errors.Count > 0)
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        return Results.Ok(await repository.SearchAsync(request, ct));
+    }
+
+    private static Dictionary<string, string[]> ValidatePaging(PatientSearchRequest r)
     {
         var errors = new Dictionary<string, string[]>();
 
-        if (q.Gender is not null && q.Gender is not ("M" or "F"))
-            errors["gender"] = ["gender は M または F を指定してください。"];
-        if (q.MinAge is < 0 or > 150)
-            errors["minAge"] = ["minAge は 0〜150 の範囲で指定してください。"];
-        if (q.MaxAge is < 0 or > 150)
-            errors["maxAge"] = ["maxAge は 0〜150 の範囲で指定してください。"];
-        if (q.MinAge is not null && q.MaxAge is not null && q.MinAge > q.MaxAge)
-            errors["minAge"] = ["minAge は maxAge 以下にしてください。"];
-        if (q.Page < 1)
+        if (r.Page < 1)
             errors["page"] = ["page は 1 以上を指定してください。"];
-        if (q.PageSize is < 1 or > MaxPageSize)
+        if (r.PageSize is < 1 or > MaxPageSize)
             errors["pageSize"] = [$"pageSize は 1〜{MaxPageSize} の範囲で指定してください。"];
-        if (q.SortDir is not null && q.SortDir is not ("asc" or "desc"))
+        if (r.SortDir is not null && r.SortDir is not ("asc" or "desc"))
             errors["sortDir"] = ["sortDir は asc または desc を指定してください。"];
 
         return errors;

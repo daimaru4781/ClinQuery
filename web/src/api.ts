@@ -1,17 +1,13 @@
-// API の型と呼び出し。C# 側の Models/PatientModels.cs と対応している。
+// API の型と呼び出し。C# 側の Models/ と対応している。
+
+import type { Criterion } from './criteria'
 
 export type Gender = 'M' | 'F'
 
-export type PatientFilters = {
-  gender?: Gender
-  minAge?: number
-  maxAge?: number
-  conditionCode?: string
-}
-
 export type SortKey = 'age' | 'birthDate' | 'conditionCount' | 'lastEncounterAt'
 
-export type PatientSearchParams = PatientFilters & {
+export type PatientSearchRequest = {
+  criteria: Criterion | null
   page: number
   pageSize: number
   sortBy?: SortKey
@@ -35,9 +31,11 @@ export type PagedResult<T> = {
   pageSize: number
 }
 
-export type ConditionSummary = {
+/** 病名・検査項目・処方薬のプルダウン用 */
+export type CodeSummary = {
   code: string
   description: string
+  units: string | null
   patientCount: number
 }
 
@@ -50,13 +48,8 @@ export class ApiError extends Error {
   }
 }
 
-async function getJson<T>(path: string, params: Record<string, string | number | undefined> = {}): Promise<T> {
-  const search = new URLSearchParams()
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== '') search.set(key, String(value))
-  }
-  const query = search.toString()
-  const response = await fetch(query ? `${path}?${query}` : path)
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, init)
 
   if (!response.ok) {
     // ASP.NET Core の ProblemDetails から、読めるメッセージを取り出す
@@ -76,10 +69,14 @@ async function getJson<T>(path: string, params: Record<string, string | number |
   return response.json() as Promise<T>
 }
 
-export function searchPatients(params: PatientSearchParams) {
-  return getJson<PagedResult<PatientListItem>>('/api/patients', params)
+export function searchPatients(body: PatientSearchRequest) {
+  return request<PagedResult<PatientListItem>>('/api/patients/search', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
 }
 
-export function fetchConditions(limit = 100) {
-  return getJson<ConditionSummary[]>('/api/conditions', { limit })
-}
+export const fetchConditions = () => request<CodeSummary[]>('/api/conditions?limit=200')
+export const fetchObservationCodes = () => request<CodeSummary[]>('/api/observation-codes?limit=200')
+export const fetchMedications = () => request<CodeSummary[]>('/api/medications?limit=200')

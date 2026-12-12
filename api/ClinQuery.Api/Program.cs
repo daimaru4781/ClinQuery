@@ -1,3 +1,4 @@
+using ClinQuery.Api;
 using ClinQuery.Api.Data;
 using ClinQuery.Api.Endpoints;
 using Dapper;
@@ -10,7 +11,8 @@ var connectionString = builder.Configuration.GetConnectionString("ClinQuery")
 
 builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
 builder.Services.AddScoped<PatientRepository>();
-builder.Services.AddScoped<ConditionRepository>();
+builder.Services.AddScoped<LookupRepository>();
+builder.Services.ConfigureHttpJsonOptions(options => JsonConfig.Apply(options.SerializerOptions));
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
@@ -30,6 +32,6 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 app.MapPatientEndpoints();
-app.MapConditionEndpoints();
+app.MapLookupEndpoints();
 
 app.Run();
