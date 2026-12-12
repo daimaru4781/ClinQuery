@@ -3,11 +3,15 @@ import type { SortingState } from '@tanstack/react-table'
 import { useMemo, useState } from 'react'
 import { searchPatients, type SortKey } from './api'
 import { CriteriaBuilder } from './components/CriteriaBuilder'
+import { ExportPanel } from './components/ExportPanel'
 import { Pagination } from './components/Pagination'
 import { PatientTable } from './components/PatientTable'
+import { StatsPanel } from './components/StatsPanel'
 import { createRoot, createSample, findProblems, toCriterion, type Criterion, type GroupNode } from './criteria'
 
 const PAGE_SIZE = 20
+
+type Tab = 'list' | 'stats'
 
 export default function App() {
   // 編集中の条件と、実際に検索に使っている条件を分けて持つ
@@ -15,6 +19,8 @@ export default function App() {
   const [applied, setApplied] = useState<Criterion | null>(null)
   const [page, setPage] = useState(1)
   const [sorting, setSorting] = useState<SortingState>([{ id: 'age', desc: true }])
+  const [tab, setTab] = useState<Tab>('list')
+  const [isExportOpen, setExportOpen] = useState(false)
 
   const problems = useMemo(() => findProblems(draft), [draft])
   const draftJson = useMemo(() => JSON.stringify(toCriterion(draft), null, 2), [draft])
@@ -99,17 +105,50 @@ export default function App() {
               </span>
             )}
             {isFetching && !isPending && <span className="loading">更新中…</span>}
+            <button
+              type="button"
+              className="secondary small push-right"
+              onClick={() => setExportOpen((open) => !open)}
+              aria-expanded={isExportOpen}
+            >
+              CSV で出力
+            </button>
           </div>
 
-          {error && <p className="error">{error.message}</p>}
-          {isPending && <p className="muted">読み込み中…</p>}
+          {isExportOpen && (
+            <ExportPanel
+              criteria={applied}
+              total={data?.total}
+              sortBy={request.sortBy}
+              sortDir={request.sortDir}
+              onClose={() => setExportOpen(false)}
+            />
+          )}
 
-          {data && (
+          <div className="tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={tab === 'list'} onClick={() => setTab('list')}>
+              患者一覧
+            </button>
+            <button type="button" role="tab" aria-selected={tab === 'stats'} onClick={() => setTab('stats')}>
+              集計グラフ
+            </button>
+          </div>
+
+          {tab === 'list' && (
             <>
-              <PatientTable rows={data.items} sorting={sorting} onSortingChange={handleSortingChange} />
-              <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onChange={setPage} />
+              {error && <p className="error">{error.message}</p>}
+              {isPending && <p className="muted">読み込み中…</p>}
+              {data && (
+                <>
+                  <PatientTable rows={data.items} sorting={sorting} onSortingChange={handleSortingChange} />
+                  <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onChange={setPage} />
+                </>
+              )}
             </>
           )}
+
+          {/* 集計は、タブを開いたときだけ取りに行く */}
+          {tab === 'stats' && <StatsPanel criteria={applied} />}
         </section>
       </main>
     </div>
