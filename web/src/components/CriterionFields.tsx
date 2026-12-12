@@ -1,5 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
-import { fetchConditions, fetchMedications, fetchObservationCodes, type CodeSummary, type Gender } from '../api'
+import type { Gender } from '../api'
 import {
   comparatorLabels,
   type AgeNode,
@@ -11,6 +10,7 @@ import {
   type MedicationNode,
   type ObservationNode,
 } from '../criteria'
+import { lookupPlaceholders, useLookup, type Lookup } from '../lookups'
 
 type LeafNode = Exclude<EditorNode, GroupNode>
 
@@ -73,20 +73,7 @@ function AgeFields({ node, onChange }: { node: AgeNode; onChange: (n: AgeNode) =
 
 // ---- コードを選ぶプルダウン ----
 
-type Lookup = 'conditions' | 'medications' | 'observationCodes'
-
-const lookups: Record<Lookup, { fetch: () => Promise<CodeSummary[]>; placeholder: string }> = {
-  conditions: { fetch: fetchConditions, placeholder: '病名を選ぶ' },
-  medications: { fetch: fetchMedications, placeholder: '処方薬を選ぶ' },
-  observationCodes: { fetch: fetchObservationCodes, placeholder: '検査項目を選ぶ' },
-}
-
-/** 一覧の取得は React Query が条件をまたいでまとめてくれる（同じ一覧を何度も取りに行かない） */
-function useLookup(lookup: Lookup) {
-  return useQuery({ queryKey: ['lookup', lookup], queryFn: lookups[lookup].fetch, staleTime: 5 * 60_000 })
-}
-
-function CodeSelect({ lookup, value, onChange }: { lookup: Lookup; value: string; onChange: (code: string) => void }) {
+export function CodeSelect({ lookup, value, onChange }: { lookup: Lookup; value: string; onChange: (code: string) => void }) {
   const { data, isPending, error } = useLookup(lookup)
 
   if (error) return <span className="error">一覧を取得できませんでした</span>
@@ -96,7 +83,7 @@ function CodeSelect({ lookup, value, onChange }: { lookup: Lookup; value: string
 
   return (
     <select className="code-select" value={value} onChange={(e) => onChange(e.target.value)} disabled={isPending}>
-      <option value="">{isPending ? '読み込み中…' : lookups[lookup].placeholder}</option>
+      <option value="">{isPending ? '読み込み中…' : lookupPlaceholders[lookup]}</option>
       {value && !known && !isPending && <option value={value}>{value}（データにないコード）</option>}
       {data?.map((item) => (
         <option key={item.code} value={item.code}>
