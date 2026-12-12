@@ -29,6 +29,14 @@ body {
   padding: 24px 20px 48px;
 }
 
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
 .app-header h1 {
   margin: 0;
   font-size: 1.6rem;
@@ -568,4 +576,336 @@ td.num,
 th.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* ---- ログイン・ヘッダー（段階6） ---- */
+
+.account {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 6px;
+  font-size: 0.9rem;
+}
+
+.nav {
+  display: flex;
+  gap: 2px;
+}
+
+.nav button {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 4px 10px;
+}
+
+.nav button:hover:not(:disabled) {
+  background: #eef1f4;
+  color: var(--text);
+}
+
+.nav button[aria-current='true'] {
+  background: #e6f2f2;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #eef1f4;
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.auth-panel {
+  max-width: 440px;
+  margin: 24px auto;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stack label,
+.create-user label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.stack button {
+  align-self: flex-start;
+}
+
+.stack .error {
+  margin: 0;
+}
+
+.notice {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fff7e6;
+  color: #7a4b00;
+  font-size: 0.9rem;
+}
+
+.small-note {
+  margin: 14px 0 0;
+  font-size: 0.8rem;
+}
+
+/* ---- 利用者の管理 ---- */
+
+.role-guide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.role-guide .role-badge {
+  margin-right: 6px;
+}
+
+.users-table td {
+  vertical-align: middle;
+}
+
+.users-table input:not([type='checkbox']) {
+  width: 160px;
+}
+
+.users-table tr.inactive td {
+  color: var(--muted);
+  background: #fafafa;
+}
+
+.status-cell {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tag {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #eef1f4;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.tag.warn {
+  background: #fdecea;
+  color: var(--error);
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.row-detail td {
+  background: #fafbfc;
+  white-space: normal;
+}
+
+.inline-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  font-size: 0.85rem;
+}
+
+.create-user {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px 18px;
+}
+
+.create-user .actions {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ---- 監査ログ（段階6-2） ---- */
+
+.small-note.top {
+  margin: -4px 0 14px;
+}
+
+.audit-filter {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-bottom: 16px;
+}
+
+.audit-filter > label:not(.inline-check) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.audit-filter .inline-check {
+  font-size: 0.9rem;
+  padding-bottom: 7px;
+}
+
+.audit-table td {
+  vertical-align: top;
+}
+
+.audit-table td.nowrap {
+  white-space: nowrap;
+}
+
+.audit-table td.detail-cell {
+  white-space: normal;
+  min-width: 320px;
+  font-size: 0.88rem;
+}
+
+.audit-table tr.failed td {
+  background: #fff6f5;
+}
+
+.audit-table .tag + .tag {
+  margin-left: 4px;
+}
+
+.tag.sensitive {
+  background: #e6f2f2;
+  color: var(--accent);
+}
+
+.link-button {
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 0.8rem;
+  text-decoration: underline;
+}
+
+.link-button:hover:not(:disabled) {
+  background: none;
+  color: var(--accent-hover);
+}
+
+.raw-detail {
+  margin: 6px 0 0;
+  max-height: 260px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f2f4f7;
+  font-size: 0.78rem;
+}
+
+/* ---- CSV の匿名化（段階6-3） ---- */
+
+.anonymize {
+  margin: 14px 0 0;
+  padding: 10px 0 0;
+  border: none;
+  border-top: 1px dashed var(--border);
+  font-size: 0.9rem;
+}
+
+.anonymize legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.anonymize-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.anonymize-label {
+  flex: none;
+  width: 7em;
+  padding-top: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.anonymize-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.anonymize-options .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.recipient {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.recipient input {
+  width: 260px;
+}
+
+input.tiny {
+  width: 64px;
+}
+
+.export-panel .notice {
+  margin: 12px 0 0;
 }

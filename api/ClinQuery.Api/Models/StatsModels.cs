@@ -72,4 +72,45 @@ public sealed record PatientExportRequest(
     Criterion? Criteria,
     IReadOnlyList<string>? Columns,
     string? SortBy = null,
-    string? SortDir = null);
+    string? SortDir = null,
+    ExportAnonymization? Anonymization = null);
+
+// ---- CSV 出力時の匿名化（段階6-3） ----
+
+/// <summary>患者ID の扱い。</summary>
+public enum IdMode
+{
+    /// <summary>そのまま出す。</summary>
+    Keep,
+
+    /// <summary>行を並べ替えてから、P000001 からの連番を振る。1回きりの提供向き（同じ人でも出力のたびに番号が変わる）。</summary>
+    Sequential,
+
+    /// <summary>提供先ごとの鍵で作る仮ID。同じ提供先には同じ人が同じ仮ID になる（継続して提供するとき向き）。</summary>
+    Pseudonym,
+}
+
+/// <summary>日付をどこまで出すか。</summary>
+public enum DatePrecision
+{
+    Day,
+    Month,
+    Year,
+}
+
+/// <summary>年齢の出し方。</summary>
+public enum AgeGrouping
+{
+    Exact,
+    FiveYears,
+    TenYears,
+}
+
+/// <param name="Recipient">提供先の名前（仮ID のときは必須。鍵を分けるのに使う）</param>
+/// <param name="MinGroupSize">同じ属性の組み合わせの人がこの人数未満なら、その行を出力しない（k-匿名性の k）</param>
+public sealed record ExportAnonymization(
+    IdMode IdMode = IdMode.Keep,
+    string? Recipient = null,
+    DatePrecision DatePrecision = DatePrecision.Day,
+    AgeGrouping AgeGrouping = AgeGrouping.Exact,
+    int? MinGroupSize = null);
