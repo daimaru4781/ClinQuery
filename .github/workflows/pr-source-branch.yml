@@ -1,0 +1,31 @@
+# main への Pull Request は、このリポジトリの develop ブランチからだけ受け付ける。
+# GitHub のルールセットには「PR の元ブランチを限定する」ルールがないため、
+# このチェックを「必須のステータスチェック」にして実現している。
+name: PR の元ブランチ確認
+
+on:
+  pull_request:
+    branches: [main]
+    # edited：PR の向き先（ベースブランチ）を変えたときにも確認し直す
+    types: [opened, synchronize, reopened, edited]
+
+# コードを読む必要もないので、権限は何も渡さない
+permissions: {}
+
+jobs:
+  source-branch:
+    name: main への PR は develop から
+    runs-on: ubuntu-latest
+    steps:
+      - name: 元ブランチを確認する
+        # ブランチ名は PR を作った人が自由に付けられるので、スクリプトに直接埋め込まず環境変数で渡す（コマンド注入対策）
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          THIS_REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REF" != "develop" ] || [ "$HEAD_REPO" != "$THIS_REPO" ]; then
+            echo "::error::main への Pull Request は、このリポジトリの develop ブランチからだけ受け付けます（今の元ブランチ: $HEAD_REPO の $HEAD_REF）"
+            exit 1
+          fi
+          echo "OK: develop からの Pull Request です"
