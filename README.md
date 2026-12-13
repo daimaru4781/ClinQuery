@@ -1,7 +1,6 @@
 # ClinQuery
 
-<!-- TODO: <ユーザー名> と <リポジトリ名> を自分のものに置き換える（GitHub Actions を動かすと緑のバッジになる） -->
-[![CI](https://github.com/<ユーザー名>/<リポジトリ名>/actions/workflows/ci.yml/badge.svg)](https://github.com/<ユーザー名>/<リポジトリ名>/actions/workflows/ci.yml)
+[![CI](https://github.com/daimaru4781/ClinQuery/actions/workflows/ci.yml/badge.svg)](https://github.com/daimaru4781/ClinQuery/actions/workflows/ci.yml)
 
 **臨床データ抽出・集計ツール。** 病名・検査値・処方などの条件を画面で組み立てて患者を抽出し、集計グラフで確認し、匿名化した CSV として出力できます。権限管理と監査ログを備え、医療データを扱う業務を想定して作っています。
 
@@ -9,31 +8,19 @@
 
 ## スクリーンショット
 
-<!--
-TODO: 画面を撮影して docs/images/ に保存し、下のコメントを外す。
-おすすめの4枚（サンプル条件を読み込んだ状態だと伝わりやすい）：
-  1. condition-builder.png … 条件ビルダー（AND / OR のグループと【除外】を含む条件）
-  2. stats.png             … 集計グラフ（年代別・月別・検査値の分布）
-  3. export.png            … CSV 出力の匿名化の設定
-  4. audit-log.png         … 監査ログ（抽出条件が文章で表示されているところ）
--->
-<!--
 | 条件ビルダー | 集計グラフ |
 |---|---|
 | ![条件ビルダー](docs/images/condition-builder.png) | ![集計グラフ](docs/images/stats.png) |
 | **CSV 出力（匿名化）** | **監査ログ** |
 | ![CSV 出力](docs/images/export.png) | ![監査ログ](docs/images/audit-log.png) |
--->
+
 
 ## 作った背景
 
-<!--
-TODO: 自分の言葉で書き直す（採用担当者が一番読む部分）。下は書き出しの例。
--->
+電子カルテシステムの開発・運用の仕事で、SQL を使って患者データを抽出するツールの開発に携わってきました。
 
-電子カルテシステムの開発・運用の仕事で、医療機関から「〇〇病で、検査値が△△以上の患者を、この期間で出してほしい」といったデータ抽出の依頼を受け、SQL を書いて対応してきました。
-
-このツールは、その作業を「依頼者が画面で条件を組み立てれば抽出できる」形にしたものです。実務で気をつけてきた、個人単位のデータに触れられる人を絞ること、誰がいつ何を抽出したかを残すこと、院外に渡すデータを匿名化すること、を機能として組み込んでいます。
+その経験を活かして、業務で使っている C# に、未経験だった React と TypeScript を組み合わせて、自分でもデータ抽出ツールを作ってみたいと思いました。
+普段は SQL で書いている抽出条件を、画面で組み立てられるようにしています。
 
 ## 主な機能
 
@@ -52,12 +39,12 @@ TODO: 自分の言葉で書き直す（採用担当者が一番読む部分）�
 
 | 部分 | 技術 | 選んだ理由 |
 |---|---|---|
-| 画面 | React 19、TypeScript、Vite、TanStack Query、TanStack Table、Recharts | <!-- TODO: 例）型のある言語に慣れていたので TypeScript を選んだ、など --> |
-| API | ASP.NET Core Minimal API（.NET 10）、Dapper、Npgsql | <!-- TODO: 例）業務で使ってきた C# を活かし、SQL を自分で書いて最適化できる Dapper を選んだ --> |
-| DB | PostgreSQL 17 | <!-- TODO --> |
-| データ準備 | Synthea、Python 3.13、psycopg 3 | <!-- TODO: 例）架空でも本物らしい医療データが作れる Synthea を使った --> |
-| テスト・CI | xUnit、GitHub Actions | |
-| 実行環境 | Docker Compose | コマンド3つで、誰の環境でも同じように動かせるようにするため |
+| 画面 | React 19、TypeScript、Vite、TanStack Query、TanStack Table、Recharts | React は未経験だったため、型で間違いを防げる TypeScript と組み合わせて習得することにした。|
+| API | ASP.NET Core Minimal API（.NET 10）、Dapper、Npgsql | 業務で使ってきた C# を活かすため。抽出条件に応じて SQL を組み立てる処理が中心なので、ORM ではなく、SQL を自分で書いて最適化できる Dapper を選んだ。 |
+| DB | PostgreSQL 17 | 業務で使い慣れていたことに加え、監査ログの変更・削除をトリガーで禁止するなど、アプリだけでなく DB 側でもデータを守れるため。将来、役割ごとに DB の権限を分けられる点も重視した。 |
+| データ準備 | Synthea、Python 3.13、psycopg 3 | 本物らしい病歴・検査・処方を持ちながら個人情報の心配がない、Synthea の架空データを使った。取り込みは、CSV を手軽に扱え、PostgreSQL の COPY で大量の行を速く入れられる Python で書いた。 |
+| テスト・CI | xUnit、GitHub Actions | SQL の組み立てや匿名化など、間違えると個人情報の漏えいにつながる処理をテストで確かめ、push のたびに自動で確認するため。 |
+| 実行環境 | Docker Compose | コマンド3つで、誰の環境でも同じように動かせるようにするため。 |
 
 ## 構成
 
@@ -183,7 +170,6 @@ clinquery/
 
 ## 今後の課題
 
-<!-- TODO: 取り組む予定のものを残し、優先順位を付ける -->
 - **条件テンプレート**：よく使う抽出条件を保存して再利用する（最初の画面設計にあったが未実装）
 - **病名などの日本語表示**：Synthea の病名・検査・薬は英語なので、日本語の表示名への対応表を作る
 - **集計値の CSV 出力と少数セルの秘匿**：集計表を出力するときに、人数の少ない値を伏せる
@@ -192,6 +178,6 @@ clinquery/
 
 ## ライセンス
 
-<!-- TODO: ライセンスを決めて LICENSE ファイルを置く（ポートフォリオなら MIT が一般的） -->
+[MIT License](LICENSE)
 
 Synthea は Apache License 2.0 で公開されています。
