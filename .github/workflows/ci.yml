@@ -1,0 +1,67 @@
+# push や Pull Request のたびに、API のテストと画面のビルドを自動で実行する
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # GitHub の画面から手動でも実行できるようにする
+
+# このワークフローはコードを読むだけ（書き込みの権限は渡さない）
+permissions:
+  contents: read
+
+# 同じブランチで続けて push したら、古い実行は止める
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API（テスト・脆弱性チェック）
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: テスト
+        run: dotnet test ClinQuery.Api.Tests --logger "console;verbosity=normal"
+
+      # 既知の脆弱性がある NuGet パッケージ（間接的に使っているものも含む）があれば失敗にする
+      - name: 脆弱性のあるパッケージの確認
+        run: |
+          dotnet list ClinQuery.Api package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::脆弱性のあるパッケージがあります。上の一覧を見て、修正版に更新してください。"
+            exit 1
+          fi
+
+  web:
+    name: 画面（lint・型チェック・ビルド）
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: 依存パッケージのインストール
+        run: npm ci
+
+      - name: lint
+        run: npm run lint
+
+      - name: 型チェックとビルド
+        run: npm run build
