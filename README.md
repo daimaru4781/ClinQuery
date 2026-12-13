@@ -36,13 +36,15 @@
 
 ## 技術スタック
 
+## 技術スタック
+
 | 部分 | 技術 | 選んだ理由 |
 |---|---|---|
-| 画面 | React 19、TypeScript、Vite、TanStack Query、TanStack Table、Recharts | |
-| API | ASP.NET Core Minimal API（.NET 10）、Dapper、Npgsql | 業務で使ってきた C# を活かし、SQL を自分で書いて最適化できる Dapper を選んだ。  |
-| DB | PostgreSQL 17 | 業務で使い慣れていたことに加え、監査ログの変更・削除をトリガーで禁止するなど、アプリだけでなく DB 側でもデータを守れるため。将来、ロールごとに DB の権限を分けられる点も重視した。 |
-| データ準備 | Synthea、Python 3.13、psycopg 3 | 架空でも本物らしい医療データが作れる Synthea を使った。|
-| テスト・CI | xUnit、GitHub Actions | |
+| 画面 | React 19、TypeScript、Vite、TanStack Query、TanStack Table、Recharts | React は未経験だったため、型で間違いを防げる TypeScript と組み合わせて習得することにした。サーバーとのデータのやり取りは TanStack Query、表は TanStack Table、グラフは Recharts に任せ、画面の組み立てに集中できるようにした。 |
+| API | ASP.NET Core Minimal API（.NET 10）、Dapper、Npgsql | 業務で使ってきた C# を活かすため。抽出条件に応じて SQL を組み立てる処理が中心なので、ORM ではなく、SQL を自分で書いて最適化できる Dapper を選んだ。 |
+| DB | PostgreSQL 17 | 業務で使い慣れていたことに加え、監査ログの変更・削除をトリガーで禁止するなど、アプリだけでなく DB 側でもデータを守れるため。将来、役割ごとに DB の権限を分けられる点も重視した。 |
+| データ準備 | Synthea、Python 3.13、psycopg 3 | 本物らしい病歴・検査・処方を持ちながら個人情報の心配がない、Synthea の架空データを使った。取り込みは、CSV を手軽に扱え、PostgreSQL の COPY で大量の行を速く入れられる Python で書いた。 |
+| テスト・CI | xUnit、GitHub Actions | SQL の組み立てや匿名化など、間違えると個人情報の漏えいにつながる処理をテストで確かめ、push のたびに自動で確認するため。 |
 | 実行環境 | Docker Compose | コマンド3つで、誰の環境でも同じように動かせるようにするため。 |
 
 ## 構成
