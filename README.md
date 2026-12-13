@@ -1,6 +1,6 @@
 # ClinQuery
 
-[![CI](https://github.com/daimaru4781/ClinQuery/actions/workflows/ci.yml/badge.svg)](https://github.com/daimaru4781/ClinQUery/actions/workflows/ci.yml)
+[![CI](https://github.com/daimaru4781/ClinQuery/actions/workflows/ci.yml/badge.svg)](https://github.com/daimaru4781/ClinQうery/actions/workflows/ci.yml)
 
 **臨床データ抽出・集計ツール。** 病名・検査値・処方などの条件を画面で組み立てて患者を抽出し、集計グラフで確認し、匿名化した CSV として出力できます。権限管理と監査ログを備え、医療データを扱う業務を想定して作っています。
 
@@ -36,11 +36,9 @@
 
 ## 技術スタック
 
-## 技術スタック
-
 | 部分 | 技術 | 選んだ理由 |
 |---|---|---|
-| 画面 | React 19、TypeScript、Vite、TanStack Query、TanStack Table、Recharts | React は未経験だったため、型で間違いを防げる TypeScript と組み合わせて習得することにした。サーバーとのデータのやり取りは TanStack Query、表は TanStack Table、グラフは Recharts に任せ、画面の組み立てに集中できるようにした。 |
+| 画面 | React 19、TypeScript、Vite、TanStack Query、TanStack Table、Recharts | React は未経験だったため、型で間違いを防げる TypeScript と組み合わせて習得することにした。|
 | API | ASP.NET Core Minimal API（.NET 10）、Dapper、Npgsql | 業務で使ってきた C# を活かすため。抽出条件に応じて SQL を組み立てる処理が中心なので、ORM ではなく、SQL を自分で書いて最適化できる Dapper を選んだ。 |
 | DB | PostgreSQL 17 | 業務で使い慣れていたことに加え、監査ログの変更・削除をトリガーで禁止するなど、アプリだけでなく DB 側でもデータを守れるため。将来、役割ごとに DB の権限を分けられる点も重視した。 |
 | データ準備 | Synthea、Python 3.13、psycopg 3 | 本物らしい病歴・検査・処方を持ちながら個人情報の心配がない、Synthea の架空データを使った。取り込みは、CSV を手軽に扱え、PostgreSQL の COPY で大量の行を速く入れられる Python で書いた。 |
