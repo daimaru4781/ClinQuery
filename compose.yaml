@@ -1,0 +1,88 @@
+name: clinquery
+
+x-db-env: &db-env
+  POSTGRES_USER: ${POSTGRES_USER:-clinquery}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-clinquery}
+  POSTGRES_DB: ${POSTGRES_DB:-clinquery}
+
+services:
+  # ---- いつも動かすもの（docker compose up） ----
+  db:
+    image: postgres:17
+    environment: *db-env
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__ClinQuery: >-
+        Host=db;Port=5432;Database=${POSTGRES_DB:-clinquery};Username=${POSTGRES_USER:-clinquery};Password=${POSTGRES_PASSWORD:-clinquery}
+      # 最初の管理者（利用者が1人もいないときだけ使う）。パスワードが空なら、ランダムに作ってログに出す
+      InitialAdmin__UserName: ${INITIAL_ADMIN_USERNAME:-admin}
+      InitialAdmin__Password: ${INITIAL_ADMIN_PASSWORD:-}
+      # CSV の仮ID（提供先ごとの鍵付きハッシュ）を作るための秘密の鍵。32文字以上のランダムな文字列
+      Anonymization__Secret: ${ANONYMIZATION_SECRET:-}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    environment:
+      API_URL: http://api:8080
+      VITE_USE_POLLING: ${VITE_USE_POLLING:-false}
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    depends_on:
+      - api
+
+  # ---- データ準備のときだけ使うもの（--profile tools） ----
+  synthea:
+    build: ./synthea
+    profiles: [tools]
+    volumes:
+      - ./data/synthea:/output
+    command:
+      - "-p"
+      - "${SYNTHEA_POPULATION:-200}"
+      - "-s"
+      - "${SYNTHEA_SEED:-42}"
+      - "--exporter.baseDirectory"
+      - "/output/"
+      - "--exporter.csv.export"
+      - "true"
+      - "--exporter.fhir.export"
+      - "false"
+      - "--exporter.hospital.fhir.export"
+      - "false"
+      - "--exporter.practitioner.fhir.export"
+      - "false"
+
+  etl:
+    build: ./etl
+    profiles: [tools]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-clinquery}:${POSTGRES_PASSWORD:-clinquery}@db:5432/${POSTGRES_DB:-clinquery}
+    volumes:
+      - ./data/synthea/csv:/data/csv:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
