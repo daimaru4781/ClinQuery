@@ -1,6 +1,6 @@
 # ClinQuery
 
-[![CI](https://github.com/daimaru4781/ClinQuery/actions/workflows/ci.yml/badge.svg)](https://github.com/daimaru4781/ClinQうery/actions/workflows/ci.yml)
+[![CI](https://github.com/daimaru4781/ClinQuery/actions/workflows/ci.yml/badge.svg)](https://github.com/daimaru4781/ClinQuery/actions/workflows/ci.yml)
 
 **臨床データ抽出・集計ツール。** 病名・検査値・処方などの条件を画面で組み立てて患者を抽出し、集計グラフで確認し、匿名化した CSV として出力できます。権限管理と監査ログを備え、医療データを扱う業務を想定して作っています。
 
@@ -19,7 +19,8 @@
 
 電子カルテシステムの開発・運用の仕事で、SQL を使って患者データを抽出するツールの開発に携わってきました。
 
-その経験を活かして、TypeScript で自分でもデータ抽出ツールを作ってみたいと思い、このツールを作りました。普段は SQL で書いている抽出条件を、画面で組み立てられるようにしています。
+その経験を活かして、業務で使っている C# に、未経験だった React と TypeScript を組み合わせて、自分でもデータ抽出ツールを作ってみたいと思いました。
+普段は SQL で書いている抽出条件を、画面で組み立てられるようにしています。
 
 ## 主な機能
 
