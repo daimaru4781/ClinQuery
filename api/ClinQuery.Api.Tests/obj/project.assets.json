@@ -1050,19 +1050,19 @@
     ]
   },
   "packageFolders": {
-    "/root/.nuget/packages/": {}
+    "/Users/ryosuke/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/src/ClinQuery.Api.Tests/ClinQuery.Api.Tests.csproj",
+      "projectUniqueName": "/Users/ryosuke/dev/github.com/daimaru4781/ClinQuery/api/ClinQuery.Api.Tests/ClinQuery.Api.Tests.csproj",
       "projectName": "ClinQuery.Api.Tests",
-      "projectPath": "/src/ClinQuery.Api.Tests/ClinQuery.Api.Tests.csproj",
-      "packagesPath": "/root/.nuget/packages/",
-      "outputPath": "/src/ClinQuery.Api.Tests/obj/",
+      "projectPath": "/Users/ryosuke/dev/github.com/daimaru4781/ClinQuery/api/ClinQuery.Api.Tests/ClinQuery.Api.Tests.csproj",
+      "packagesPath": "/Users/ryosuke/.nuget/packages/",
+      "outputPath": "/Users/ryosuke/dev/github.com/daimaru4781/ClinQuery/api/ClinQuery.Api.Tests/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/root/.nuget/NuGet/NuGet.Config"
+        "/Users/ryosuke/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -1075,8 +1075,8 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "/src/ClinQuery.Api/ClinQuery.Api.csproj": {
-              "projectPath": "/src/ClinQuery.Api/ClinQuery.Api.csproj"
+            "/Users/ryosuke/dev/github.com/daimaru4781/ClinQuery/api/ClinQuery.Api/ClinQuery.Api.csproj": {
+              "projectPath": "/Users/ryosuke/dev/github.com/daimaru4781/ClinQuery/api/ClinQuery.Api/ClinQuery.Api.csproj"
             }
           }
         }
@@ -1127,7 +1127,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.405/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/10.0.405/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

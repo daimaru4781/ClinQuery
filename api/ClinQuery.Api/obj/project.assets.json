@@ -127,19 +127,19 @@
     ]
   },
   "packageFolders": {
-    "/root/.nuget/packages/": {}
+    "/Users/ryosuke/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/src/ClinQuery.Api/ClinQuery.Api.csproj",
+      "projectUniqueName": "/Users/ryosuke/dev/github.com/daimaru4781/ClinQuery/api/ClinQuery.Api/ClinQuery.Api.csproj",
       "projectName": "ClinQuery.Api",
-      "projectPath": "/src/ClinQuery.Api/ClinQuery.Api.csproj",
-      "packagesPath": "/root/.nuget/packages/",
-      "outputPath": "/src/ClinQuery.Api/obj/",
+      "projectPath": "/Users/ryosuke/dev/github.com/daimaru4781/ClinQuery/api/ClinQuery.Api/ClinQuery.Api.csproj",
+      "packagesPath": "/Users/ryosuke/.nuget/packages/",
+      "outputPath": "/Users/ryosuke/dev/github.com/daimaru4781/ClinQuery/api/ClinQuery.Api/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/root/.nuget/NuGet/NuGet.Config"
+        "/Users/ryosuke/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -203,7 +203,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.405/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/10.0.405/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
