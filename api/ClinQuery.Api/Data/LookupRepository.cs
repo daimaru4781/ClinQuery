@@ -48,7 +48,7 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
     /// <summary>処方された患者数の多い薬から順に返す。</summary>
     /// <param name="limit">返す件数の上限。既定は100件</param>
     /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param> 
-    /// <returns>抽出した処方箋の一覧</returns> 
+    /// <returns>抽出した処方箋の一覧</returns>
     public Task<IReadOnlyList<CodeSummary>> GetMedicationsAsync(int limit, CancellationToken ct) => QueryAsync("""
         SELECT
           m.code,
