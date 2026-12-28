@@ -47,7 +47,7 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
     #region 処方箋の抽出SQLクエリ作成(件数指定あり)
     /// <summary>処方された患者数の多い薬から順に返す。</summary>
     /// <param name="limit">返す件数の上限。既定は100件</param>
-    /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param> 
+    /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param>
     /// <returns>抽出した処方箋の一覧</returns>
     public Task<IReadOnlyList<CodeSummary>> GetMedicationsAsync(int limit, CancellationToken ct) => QueryAsync("""
         SELECT
@@ -149,7 +149,7 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
     /// SQL クエリを実行して、病名/検査項目/処方箋の一覧を返す。
     /// 返すデータのコードは Codes で指定する。
     /// </summary>
-    /// <param name="sql">URLで指定した病名/検査項目/処方箋を抽出するSQLクエリ</param>
+    /// <param name="sql">病名/検査項目/処方箋を抽出する SQL クエリ</param>
     /// <param name="codes">URLで指定されたコードの配列</param>
     /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param>
     /// <returns>抽出した病名/検査項目/処方箋を一覧にしたもの</returns>
