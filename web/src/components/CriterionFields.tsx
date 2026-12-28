@@ -10,13 +10,31 @@ import {
   type MedicationNode,
   type ObservationNode,
 } from '../criteria'
-import { lookupPlaceholders, useLookup, type Lookup } from '../lookups'
+import { lookupPlaceholders, useLookup, type Lookup, useLookupCode } from '../lookups'
+import { useEffect, useState } from 'react'
 
 type LeafNode = Exclude<EditorNode, GroupNode>
 
 type Props = {
   node: LeafNode
   onChange: (node: LeafNode) => void
+}
+
+/** 病名・検査項目・処方薬のプルダウン用 */
+export type CodeSummary = {
+  code: string
+  description: string
+  units: string | null
+  patientCount: number
+}
+
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
 }
 
 /** 条件の種類ごとの入力欄 */
@@ -71,20 +89,66 @@ function AgeFields({ node, onChange }: { node: AgeNode; onChange: (n: AgeNode) =
   )
 }
 
+// ログインが切れた（401）ときに呼ぶ処理。main.tsx で、ログイン画面に戻す処理を登録する
+let onUnauthorized: () => void = () => { }
+
+/** ASP.NET Core の ProblemDetails から、読めるメッセージを取り出す */
+async function toApiError(response: Response): Promise<ApiError> {
+  let message =
+    response.status === 403
+      ? 'この操作をする権限がありません。'
+      : response.status === 401
+        ? 'ログインの有効期限が切れました。もう一度ログインしてください。'
+        : `API エラー（${response.status}）`
+  try {
+    const problem = await response.json()
+    if (problem.errors) {
+      message = Object.values(problem.errors as Record<string, string[]>).flat().join(' ')
+    } else if (problem.title) {
+      message = problem.title
+    }
+  } catch {
+    // JSON でなければ既定のメッセージのまま
+  }
+  return new ApiError(response.status, message)
+}
+
+async function send(path: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(path, init)
+  // ログインそのものの失敗は、ログイン画面でメッセージを出すので除く
+  if (response.status === 401 && path !== '/api/auth/login') onUnauthorized()
+  if (!response.ok) throw await toApiError(response)
+  return response
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await send(path, init)
+  if (response.status === 204) return undefined as T
+  return response.json() as Promise<T>
+}
+
 // ---- コードを選ぶプルダウン ----
 
 export function CodeSelect({ lookup, value, onChange }: { lookup: Lookup; value: string; onChange: (code: string) => void }) {
-  const { data, isPending, error } = useLookup(lookup)
+  const { data, isPending, error } = useLookup(lookup);
+
+  const known = data?.some((item) => item.code === value) ?? false
+  const unknown = useLookupCode(lookup, value, !!value && !isPending && !known);
 
   if (error) return <span className="error">一覧を取得できませんでした</span>
 
-  // 一覧にないコード（サンプル条件など）が選ばれていても、消さずに表示する
-  const known = data?.some((item) => item.code === value) ?? false
+  const unknownLabel = unknown.data
+    ? `${unknown.data.description}（${unknown.data.patientCount.toLocaleString()}人）`
+    : unknown.data === null
+      ? `コード ${value} ― 今のデータにはありません`
+      : unknown.isError
+        ? `コード ${value}（確認できませんでした）`
+        : `コード ${value}（確認中…）`
 
   return (
     <select className="code-select" value={value} onChange={(e) => onChange(e.target.value)} disabled={isPending}>
       <option value="">{isPending ? '読み込み中…' : lookupPlaceholders[lookup]}</option>
-      {value && !known && !isPending && <option value={value}>{value}（データにないコード）</option>}
+      {value && !known && !isPending && <option value={value}>{unknownLabel}</option>}
       {data?.map((item) => (
         <option key={item.code} value={item.code}>
           {item.description}（{item.patientCount.toLocaleString()}人）

@@ -96,4 +96,5 @@ public sealed record PatientSearchRequest(
     int Page = 1,
     int PageSize = 20,
     string? SortBy = null,
-    string? SortDir = null);
+    string? SortDir = null
+);

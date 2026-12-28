@@ -28,6 +28,11 @@ public sealed class CriteriaSqlBuilder
     {
     }
 
+    /// <summary>
+    /// WHERE 句の SQL と、それに渡すパラメータをまとめる。
+    /// </summary>
+    /// <param name="root">criteria</param>
+    /// <returns>WHERE 句の SQL と、それに渡すパラメータをまとめたもの</returns>
     public static CriteriaSql Build(Criterion? root)
     {
         var builder = new CriteriaSqlBuilder();
