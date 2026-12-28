@@ -1,7 +1,6 @@
 .env
 /data/
 .DS_Store
-.DS_Store
 /api/ClinQuery.Api/bin
 /api/ClinQuery.Api/obj
 /api/ClinQuery.Api.Tests/bin

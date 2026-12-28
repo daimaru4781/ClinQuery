@@ -11,8 +11,8 @@ public static class LookupCodes
     /// </summary>
     /// <param name="codes">カンマ区切りのコード</param>
     /// <param name="list">コードの配列</param>
-    /// <param name="error">問題があればエラーメッセージ
-    /// <returns>コードの配列。問題があればエラーメッセージを返す。</returns>
+    /// <param name="error">問題があればエラーメッセージ</param>
+    /// <returns>題がなければ true</returns>
     public static bool TryParse(string codes, out string[] list, out string? error)
     {
         list = codes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)

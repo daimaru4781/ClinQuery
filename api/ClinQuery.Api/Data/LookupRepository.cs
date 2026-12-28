@@ -10,7 +10,7 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
     #region 病名の抽出SQLクエリ作成(件数指定あり)
     /// <summary>患者数の多い病名から順に返す。</summary>
     /// <param name="limit">URLで指定された返す件数の上限。既定は100件</param>
-    /// <param name="ct">URLで指定されたキャンセルトークン</param>
+    /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param>
     /// <returns>抽出した病名の一覧</returns>
     public Task<IReadOnlyList<CodeSummary>> GetConditionsAsync(int limit, CancellationToken ct) => QueryAsync("""
         SELECT
@@ -28,7 +28,7 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
     #region 検査項目の抽出SQLクエリ作成(件数指定あり)
     /// <summary>数値の結果がある検査項目を、患者数の多い順に返す。</summary>
     /// <param name="limit">URLで指定された返す件数の上限。既定は100件</param>
-    /// <param name="ct">URLで指定されたキャンセルトークン</param>
+    /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param>
     /// <returns>抽出した検査項目の一覧</returns>
     public Task<IReadOnlyList<CodeSummary>> GetObservationCodesAsync(int limit, CancellationToken ct) => QueryAsync("""
         SELECT
@@ -47,7 +47,7 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
     #region 処方箋の抽出SQLクエリ作成(件数指定あり)
     /// <summary>処方された患者数の多い薬から順に返す。</summary>
     /// <param name="limit">返す件数の上限。既定は100件</param>
-    /// <param name="ct">URLで指定されたキャンセルトークン</param> 
+    /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param> 
     /// <returns>抽出した処方箋の一覧</returns> 
     public Task<IReadOnlyList<CodeSummary>> GetMedicationsAsync(int limit, CancellationToken ct) => QueryAsync("""
         SELECT
@@ -67,7 +67,7 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
     /// 指定したコードの病名だけを返す（患者数の順位に関係なく）。データにないコードは結果に含まれない。
     /// </summary>
     /// <param name="codes">URLで指定されたコードの配列</param>
-    /// <param name="ct">URLで指定されたキャンセルトークン</param>
+    /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param>
     /// <returns>コードの一覧</returns>
     public Task<IReadOnlyList<CodeSummary>> GetConditionsByCodesAsync(string[] codes, CancellationToken ct) => QueryByCodesAsync("""
         SELECT
@@ -88,7 +88,7 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
     /// 指定したコードの検査項目だけを返す。一覧と同じく、数値の結果がある行だけを数える。
     /// </summary>
     /// <param name="codes">URLで指定されたコードの配列</param>
-    /// <param name="ct">URLで指定されたキャンセルトークン</param>
+    /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param>
     /// <returns>コードの一覧</returns>
     public Task<IReadOnlyList<CodeSummary>> GetObservationCodesByCodesAsync(string[] codes, CancellationToken ct) => QueryByCodesAsync("""
         SELECT
@@ -110,7 +110,7 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
     /// 指定したコードの処方薬だけを返す。
     /// </summary>
     /// <param name="codes">URLで指定されたコードの配列</param>
-    /// <param name="ct">URLで指定されたキャンセルトークン</param>
+    /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param>
     /// <returns>コードの一覧</returns>
     public Task<IReadOnlyList<CodeSummary>> GetMedicationsByCodesAsync(string[] codes, CancellationToken ct) => QueryByCodesAsync("""
         SELECT
@@ -133,7 +133,7 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
     /// </summary>
     /// <param name="sql">病名/検査項目/処方箋を抽出する SQL クエリ</param>
     /// <param name="limit">URLで指定された返す件数の上限</param>
-    /// <param name="ct">URLで指定されたキャンセルトークン</param>
+    /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param>
     /// <returns>抽出した病名/検査項目/処方箋の一覧</returns>
     private async Task<IReadOnlyList<CodeSummary>> QueryAsync(string sql, int limit, CancellationToken ct)
     {
@@ -151,7 +151,7 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
     /// </summary>
     /// <param name="sql">URLで指定した病名/検査項目/処方箋を抽出するSQLクエリ</param>
     /// <param name="codes">URLで指定されたコードの配列</param>
-    /// <param name="ct">URLで指定されたキャンセルトークン</param>
+    /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param>
     /// <returns>抽出した病名/検査項目/処方箋を一覧にしたもの</returns>
     private async Task<IReadOnlyList<CodeSummary>> QueryByCodesAsync(string sql, string[] codes, CancellationToken ct)
     {
@@ -162,7 +162,4 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
         return rows.AsList();
     }
     #endregion
-
-
-
 }

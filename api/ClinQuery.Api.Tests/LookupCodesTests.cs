@@ -1,6 +1,6 @@
 using ClinQuery.Api.Data;
 
-namespace ClinQuery.Api.Tests;   // ほかのテストファイルと同じ namespace に
+namespace ClinQuery.Api.Tests;
 
 public class LookupCodesTests
 {
