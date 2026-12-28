@@ -17,21 +17,16 @@ public static class LookupEndpoints
                 return Results.Ok(await repository.GetConditionsAsync(Math.Clamp(limit, 1, 500), ct));
             }
 
-            var list = codes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Distinct()
-                .ToArray();
+            if (!LookupCodes.TryParse(codes, out var list, out var error))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["codes"] = [error!] });
 
-            if (list.Length == 0) return Results.BadRequest("codes にコードが入っていません。");
-            if (list.Length > 50) return Results.BadRequest("codes は50個までです。");
-            if (list.Any(c => c.Length > 64)) return Results.BadRequest("コードが長すぎます。"); 
-    
             return Results.Ok(await repository.GetConditionsByCodesAsync(list, ct));
         })
         .RequireAuthorization(Policies.CanViewStats);
 
-        // 例: GET /api/observations-codes?limit=100  
-        // または  GET /api/observations-codes?codes=44054006,38341003
-        app.MapGet("/api/observations-codes", async (LookupRepository repository, CancellationToken ct, int limit = 100, string? codes = null) =>
+        // 例: GET /api/observation-codes?limit=100  
+        // または  GET /api/observation-codes?codes=44054006,38341003
+        app.MapGet("/api/observation-codes", async (LookupRepository repository, CancellationToken ct, int limit = 100, string? codes = null) =>
         {
             // codes が null または空文字列のとき(= コードの指定をしない場合)は、件数指定で抽出する。
             if (string.IsNullOrWhiteSpace(codes))
@@ -39,13 +34,8 @@ public static class LookupEndpoints
                 return Results.Ok(await repository.GetObservationCodesAsync(Math.Clamp(limit, 1, 500), ct));
             }
 
-            var list = codes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Distinct()
-                .ToArray();
-
-            if (list.Length == 0) return Results.BadRequest("codes にコードが入っていません。");
-            if (list.Length > 50) return Results.BadRequest("codes は50個までです。");
-            if (list.Any(c => c.Length > 64)) return Results.BadRequest("コードが長すぎます。"); 
+            if (!LookupCodes.TryParse(codes, out var list, out var error))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["codes"] = [error!] });
 
             return Results.Ok(await repository.GetObservationCodesByCodesAsync(list, ct));
         })
@@ -61,13 +51,8 @@ public static class LookupEndpoints
                 return Results.Ok(await repository.GetMedicationsAsync(Math.Clamp(limit, 1, 500), ct));
             }
 
-            var list = codes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Distinct()
-                .ToArray();
-
-            if (list.Length == 0) return Results.BadRequest("codes にコードが入っていません。");
-            if (list.Length > 50) return Results.BadRequest("codes は50個までです。");
-            if (list.Any(c => c.Length > 64)) return Results.BadRequest("コードが長すぎます。"); 
+            if (!LookupCodes.TryParse(codes, out var list, out var error))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["codes"] = [error!] });
 
             return Results.Ok(await repository.GetMedicationsByCodesAsync(list, ct));
         })
