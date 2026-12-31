@@ -21,11 +21,14 @@ public static class AuditActions
     public const string UserUpdate = "users.update";
     public const string UserPasswordReset = "users.password_reset";
     public const string AuditView = "audit.view";
+    public const string TemplateCreate = "templates.create";
+    public const string TemplateUpdate = "templates.update";
+    public const string TemplateDelete = "templates.delete";
 
     public static readonly IReadOnlyList<string> All =
     [
         Login, Logout, PasswordChange, PatientSearch, PatientExport, StatsView, ObservationStatsView,
-        UserCreate, UserUpdate, UserPasswordReset, AuditView,
+        UserCreate, UserUpdate, UserPasswordReset, AuditView, TemplateCreate, TemplateUpdate, TemplateDelete
     ];
 }
 

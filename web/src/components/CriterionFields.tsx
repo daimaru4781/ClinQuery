@@ -10,7 +10,7 @@ import {
   type MedicationNode,
   type ObservationNode,
 } from '../criteria'
-import { lookupPlaceholders, useLookup, type Lookup } from '../lookups'
+import { lookupPlaceholders, useLookup, type Lookup, useLookupCode } from '../lookups'
 
 type LeafNode = Exclude<EditorNode, GroupNode>
 
@@ -76,15 +76,23 @@ function AgeFields({ node, onChange }: { node: AgeNode; onChange: (n: AgeNode) =
 export function CodeSelect({ lookup, value, onChange }: { lookup: Lookup; value: string; onChange: (code: string) => void }) {
   const { data, isPending, error } = useLookup(lookup)
 
+  const known = data?.some((item) => item.code === value) ?? false
+  const unknown = useLookupCode(lookup, value, !!value && !isPending && !known)
+
   if (error) return <span className="error">一覧を取得できませんでした</span>
 
-  // 一覧にないコード（サンプル条件など）が選ばれていても、消さずに表示する
-  const known = data?.some((item) => item.code === value) ?? false
+  const unknownLabel = unknown.data
+    ? `${unknown.data.description}（${unknown.data.patientCount.toLocaleString()}人）`
+    : unknown.data === null
+      ? `コード ${value} ― 今のデータにはありません`
+      : unknown.isError
+        ? `コード ${value}（確認できませんでした）`
+        : `コード ${value}（確認中…）`
 
   return (
     <select className="code-select" value={value} onChange={(e) => onChange(e.target.value)} disabled={isPending}>
       <option value="">{isPending ? '読み込み中…' : lookupPlaceholders[lookup]}</option>
-      {value && !known && !isPending && <option value={value}>{value}（データにないコード）</option>}
+      {value && !known && !isPending && <option value={value}>{unknownLabel}</option>}
       {data?.map((item) => (
         <option key={item.code} value={item.code}>
           {item.description}（{item.patientCount.toLocaleString()}人）

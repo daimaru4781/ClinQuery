@@ -5,6 +5,7 @@ using ClinQuery.Api.Data;
 using ClinQuery.Api.Endpoints;
 using Dapper;
 using Npgsql;
+using ClinQuery.Api.Templates;
 
 // 管理用コマンド（reset-password など）として起動されたときは、Web サーバーは起動しない
 var isCommand = AdminCommands.IsCommand(args);
@@ -17,6 +18,7 @@ builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
 builder.Services.AddScoped<PatientRepository>();
 builder.Services.AddScoped<LookupRepository>();
 builder.Services.AddScoped<StatsRepository>();
+builder.Services.AddScoped<TemplateRepository>();
 builder.Services.ConfigureHttpJsonOptions(options => JsonConfig.Apply(options.SerializerOptions));
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
@@ -47,10 +49,12 @@ app.MapAuditEndpoints();
 app.MapPatientEndpoints();
 app.MapLookupEndpoints();
 app.MapStatsEndpoints();
+app.MapTemplateEndpoints();
 
 // 監査ログと利用者のテーブルを用意し、最初の管理者がいなければ作る
 await AuditSchema.EnsureAsync(app.Services);
 await AuthSchema.EnsureAsync(app.Services, app.Configuration, app.Logger);
+await TemplateSchema.EnsureAsync(app.Services);
 
 if (isCommand)
 {
