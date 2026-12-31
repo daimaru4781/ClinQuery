@@ -64,11 +64,11 @@ public sealed class LookupRepository(NpgsqlDataSource dataSource)
 
     #region 病名の抽出SQLクエリ作成(コード指定あり)
     /// <summary>
-    /// 指定したコードの病名だけを返す（患者数の順位に関係なく）。データにないコードは結果に含まれない。
+    /// 指定したコードに紐づく病名レコードを取得する。
     /// </summary>
     /// <param name="codes">URLで指定されたコードの配列</param>
     /// <param name="ct">リクエストが中断されたときに処理を止めるためのトークン</param>
-    /// <returns>コードの一覧</returns>
+    /// <returns>指定したコードの病名だけを返す（患者数の順位に関係なく）。データにないコードは結果に含まれない。</returns>
     public Task<IReadOnlyList<CodeSummary>> GetConditionsByCodesAsync(string[] codes, CancellationToken ct) => QueryByCodesAsync("""
         SELECT
           c.code,

@@ -1,5 +1,6 @@
 using ClinQuery.Api.Auth;
 using ClinQuery.Api.Data;
+using ClinQuery.Api.Models;
 
 namespace ClinQuery.Api.Endpoints;
 
@@ -9,55 +10,34 @@ public static class LookupEndpoints
     public static IEndpointRouteBuilder MapLookupEndpoints(this IEndpointRouteBuilder app)
     {
         // 例: GET /api/conditions?limit=100
-        // または  GET /api/conditions?codes=44054006,38341003
-        app.MapGet("/api/conditions", async (LookupRepository repository, CancellationToken ct, int limit = 100, string? codes = null) =>
-        {
-            if (string.IsNullOrWhiteSpace(codes))
-            {
-                return Results.Ok(await repository.GetConditionsAsync(Math.Clamp(limit, 1, 500), ct));
-            }
+        app.MapGet("/api/conditions", (LookupRepository r, CancellationToken ct, int limit = 100, string? codes = null) =>
+                ListOrByCodes(codes, limit, l => r.GetConditionsAsync(l, ct), c => r.GetConditionsByCodesAsync(c, ct)))
+            .RequireAuthorization(Policies.CanViewStats);
 
-            if (!LookupCodes.TryParse(codes, out var list, out var error))
-                return Results.ValidationProblem(new Dictionary<string, string[]> { ["codes"] = [error!] });
+        // 例: GET /api/observation-codes?limit=100
+        app.MapGet("/api/observation-codes", (LookupRepository r, CancellationToken ct, int limit = 100, string? codes = null) =>
+            ListOrByCodes(codes, limit, l => r.GetObservationCodesAsync(l, ct), c => r.GetObservationCodesByCodesAsync(c, ct)))
+            .RequireAuthorization(Policies.CanViewStats);
 
-            return Results.Ok(await repository.GetConditionsByCodesAsync(list, ct));
-        })
-        .RequireAuthorization(Policies.CanViewStats);
-
-        // 例: GET /api/observation-codes?limit=100  
-        // または  GET /api/observation-codes?codes=44054006,38341003
-        app.MapGet("/api/observation-codes", async (LookupRepository repository, CancellationToken ct, int limit = 100, string? codes = null) =>
-        {
-            // codes が null または空文字列のとき(= コードの指定をしない場合)は、件数指定で抽出する。
-            if (string.IsNullOrWhiteSpace(codes))
-            {
-                return Results.Ok(await repository.GetObservationCodesAsync(Math.Clamp(limit, 1, 500), ct));
-            }
-
-            if (!LookupCodes.TryParse(codes, out var list, out var error))
-                return Results.ValidationProblem(new Dictionary<string, string[]> { ["codes"] = [error!] });
-
-            return Results.Ok(await repository.GetObservationCodesByCodesAsync(list, ct));
-        })
-        .RequireAuthorization(Policies.CanViewStats);
-
-        // 例: GET /api/medications?limit=100  
-        // または  GET /api/medications?codes=44054006,38341003
-        app.MapGet("/api/medications", async (LookupRepository repository, CancellationToken ct, int limit = 100, string? codes = null) =>
-        {
-            // codes が null または空文字列のとき(= コードの指定をしない場合)は、件数指定で抽出する。
-            if (string.IsNullOrWhiteSpace(codes))
-            {
-                return Results.Ok(await repository.GetMedicationsAsync(Math.Clamp(limit, 1, 500), ct));
-            }
-
-            if (!LookupCodes.TryParse(codes, out var list, out var error))
-                return Results.ValidationProblem(new Dictionary<string, string[]> { ["codes"] = [error!] });
-
-            return Results.Ok(await repository.GetMedicationsByCodesAsync(list, ct));
-        })
-        .RequireAuthorization(Policies.CanViewStats);
+        // 例: GET /api/medications?limit=100
+        app.MapGet("/api/medications", (LookupRepository r, CancellationToken ct, int limit = 100, string? codes = null) =>
+            ListOrByCodes(codes, limit, l => r.GetMedicationsAsync(l, ct), c => r.GetMedicationsByCodesAsync(c, ct)))
+            .RequireAuthorization(Policies.CanViewStats);
 
         return app;
+    }
+
+    static async Task<IResult> ListOrByCodes(
+        string? codes, int limit,
+        Func<int, Task<IReadOnlyList<CodeSummary>>> byLimit,
+        Func<string[], Task<IReadOnlyList<CodeSummary>>> byCodes)
+    {
+        if (string.IsNullOrWhiteSpace(codes))
+            return Results.Ok(await byLimit(Math.Clamp(limit, 1, 500)));
+
+        if (!LookupCodes.TryParse(codes, out var list, out var error))
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["codes"] = [error!] });
+
+        return Results.Ok(await byCodes(list));
     }
 }

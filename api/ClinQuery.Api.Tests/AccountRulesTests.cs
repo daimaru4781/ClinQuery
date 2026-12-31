@@ -78,11 +78,11 @@ public class RolesTests
 {
     [Theory]
     //          role         集計    患者一覧  ユーザー管理
-    [InlineData("viewer",    true,  false,  false)]
-    [InlineData("extractor", true,  true,   false)]
-    [InlineData("admin",     true,  true,   true)]
-    [InlineData("unknown",   false, false,  false)]
-    [InlineData(null,        false, false,  false)]
+    [InlineData("viewer", true, false, false)]
+    [InlineData("extractor", true, true, false)]
+    [InlineData("admin", true, true, true)]
+    [InlineData("unknown", false, false, false)]
+    [InlineData(null, false, false, false)]
     public void 役割ごとにできること(string? role, bool stats, bool patients, bool users)
     {
         Assert.Equal(stats, Roles.CanViewStats(role));

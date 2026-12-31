@@ -84,13 +84,13 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
   return response
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await send(path, init)
   if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }
 
-const postJson = <T>(path: string, body: unknown) =>
+export const postJson = <T>(path: string, body: unknown) =>
   request<T>(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -192,6 +192,12 @@ export async function downloadCsv(body: PatientExportRequest, fileName: string):
 export const fetchConditions = () => request<CodeSummary[]>('/api/conditions?limit=200')
 export const fetchObservationCodes = () => request<CodeSummary[]>('/api/observation-codes?limit=200')
 export const fetchMedications = () => request<CodeSummary[]>('/api/medications?limit=200')
+export const fetchConditionsByCodes = (codes: string[]) =>
+  request<CodeSummary[]>(`/api/conditions?codes=${encodeURIComponent(codes.join(','))}`)
+export const fetchObservationCodesByCodes = (codes: string[]) =>
+  request<CodeSummary[]>(`/api/observation-codes?codes=${encodeURIComponent(codes.join(','))}`)
+export const fetchMedicationsByCodes = (codes: string[]) =>
+  request<CodeSummary[]>(`/api/medications?codes=${encodeURIComponent(codes.join(','))}`)
 
 // ---- ログイン（段階6） ----
 

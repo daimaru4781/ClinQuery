@@ -14,6 +14,11 @@ public static class CriteriaValidator
     /// <summary>条件の数（グループも含む）の上限。重すぎる SQL を作らせないため。</summary>
     public const int MaxNodes = 50;
 
+    /// <summary>
+    /// criteriaにおいて、抽出条件をチェックする。
+    /// </summary>
+    /// <param name="root">criteria全体</param>
+    /// <returns>条件チェックで発見したエラーを辞書にまとめたものを返す。</returns>
     public static Dictionary<string, string[]> Validate(Criterion? root, string path = "criteria")
     {
         var errors = new Dictionary<string, List<string>>();
@@ -29,6 +34,16 @@ public static class CriteriaValidator
         return errors.ToDictionary(e => e.Key, e => e.Value.ToArray());
     }
 
+    #region criteriaで指定されている条件のチェック処理 
+    /// <summary>
+    /// criteriaで指定されている条件を１つずつチェックを行います。
+    /// </summary>
+    /// <param name="criterion">criteriaで指定した条件のうちの1つ</param>
+    /// <param name="path">"条件の場所を表す文字列</param>
+    /// <param name="depth">criteriaの階層の深さ。既定値:1</param>
+    /// <param name="isRoot">criteriaのルートパスかどうか（ルートパス:true, ルートパスでない:false）</param>
+    /// <param name="errors">エラーを格納するためのリスト</param>
+    /// <param name="count">criteriaで指定した条件の数</param>
     private static void Visit(
         Criterion criterion, string path, int depth, bool isRoot,
         Dictionary<string, List<string>> errors, ref int count)
@@ -93,7 +108,16 @@ public static class CriteriaValidator
                 break;
         }
     }
+    #endregion
 
+    #region 病名/検査/処方 code値のチェック処理
+    /// <summary>
+    /// 病名/検査/処方 code値のnullチェック、code値が64文字以内か確認する。
+    /// </summary>
+    /// <param name="code">病名/検査/処方のコード値</param>
+    /// <param name="label">病名:"病名", 検査:"検査項目", 処方:"処方薬"</param>
+    /// <param name="path">"criteria"文字列</param>
+    /// <param name="errors">エラーを格納するためのリスト</param>
     private static void RequireCode(string? code, string label, string path, Dictionary<string, List<string>> errors)
     {
         if (string.IsNullOrWhiteSpace(code))
@@ -101,13 +125,29 @@ public static class CriteriaValidator
         else if (code.Length > 64)
             AddError(errors, $"{path}.code", $"{label}のコードが長すぎます。");
     }
+    #endregion
 
+    #region 病名/検査/処方 period値のチェック処理
+    /// <summary>
+    /// 病名/検査/処方 period値のチェック処理
+    /// </summary>
+    /// <param name="period">病名/検査/処方 のperiod値</param>
+    /// <param name="path">"criteria"文字列</param>
+    /// <param name="errors">エラーを格納するためのリスト</param>
     private static void CheckPeriod(Period? period, string path, Dictionary<string, List<string>> errors)
     {
         if (period?.From is { } from && period.To is { } to && from > to)
             AddError(errors, $"{path}.period", "期間の開始日が終了日より後になっています。");
     }
+    #endregion
 
+    #region リストへのエラー格納処理
+    /// <summary>
+    /// エラーをリストに格納します。
+    /// </summary>
+    /// <param name="errors">エラーを格納するためのリスト</param>
+    /// <param name="key">エラーを格納する際のキーとなる文字列</param>
+    /// <param name="message">エラーを格納する際のバリュー</param>
     private static void AddError(Dictionary<string, List<string>> errors, string key, string message)
     {
         if (!errors.TryGetValue(key, out var list))
@@ -117,4 +157,5 @@ public static class CriteriaValidator
         }
         list.Add(message);
     }
+    #endregion
 }
