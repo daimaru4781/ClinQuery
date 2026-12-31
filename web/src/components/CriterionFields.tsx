@@ -11,7 +11,6 @@ import {
   type ObservationNode,
 } from '../criteria'
 import { lookupPlaceholders, useLookup, type Lookup, useLookupCode } from '../lookups'
-import { useEffect, useState } from 'react'
 
 type LeafNode = Exclude<EditorNode, GroupNode>
 
@@ -20,22 +19,6 @@ type Props = {
   onChange: (node: LeafNode) => void
 }
 
-/** 病名・検査項目・処方薬のプルダウン用 */
-export type CodeSummary = {
-  code: string
-  description: string
-  units: string | null
-  patientCount: number
-}
-
-export class ApiError extends Error {
-  readonly status: number
-
-  constructor(status: number, message: string) {
-    super(message)
-    this.status = status
-  }
-}
 
 /** 条件の種類ごとの入力欄 */
 export function CriterionFields({ node, onChange }: Props) {
@@ -87,44 +70,6 @@ function AgeFields({ node, onChange }: { node: AgeNode; onChange: (n: AgeNode) =
       <span>歳</span>
     </span>
   )
-}
-
-// ログインが切れた（401）ときに呼ぶ処理。main.tsx で、ログイン画面に戻す処理を登録する
-let onUnauthorized: () => void = () => { }
-
-/** ASP.NET Core の ProblemDetails から、読めるメッセージを取り出す */
-async function toApiError(response: Response): Promise<ApiError> {
-  let message =
-    response.status === 403
-      ? 'この操作をする権限がありません。'
-      : response.status === 401
-        ? 'ログインの有効期限が切れました。もう一度ログインしてください。'
-        : `API エラー（${response.status}）`
-  try {
-    const problem = await response.json()
-    if (problem.errors) {
-      message = Object.values(problem.errors as Record<string, string[]>).flat().join(' ')
-    } else if (problem.title) {
-      message = problem.title
-    }
-  } catch {
-    // JSON でなければ既定のメッセージのまま
-  }
-  return new ApiError(response.status, message)
-}
-
-async function send(path: string, init?: RequestInit): Promise<Response> {
-  const response = await fetch(path, init)
-  // ログインそのものの失敗は、ログイン画面でメッセージを出すので除く
-  if (response.status === 401 && path !== '/api/auth/login') onUnauthorized()
-  if (!response.ok) throw await toApiError(response)
-  return response
-}
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await send(path, init)
-  if (response.status === 204) return undefined as T
-  return response.json() as Promise<T>
 }
 
 // ---- コードを選ぶプルダウン ----

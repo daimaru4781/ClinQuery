@@ -1,5 +1,5 @@
 using ClinQuery.Api.Models;
-using ClinQuery.Api.Templates;   // namespace を Templates に直したら、ここも直す
+using ClinQuery.Api.Templates;
 
 namespace ClinQuery.Api.Tests;
 

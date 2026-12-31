@@ -34,9 +34,9 @@ public static class CriteriaValidator
         return errors.ToDictionary(e => e.Key, e => e.Value.ToArray());
     }
 
-    #region crteriaで指定されている条件のチェック処理 
+    #region criteriaで指定されている条件のチェック処理 
     /// <summary>
-    /// crteriaで指定されている条件のチェックを行います。
+    /// criteriaで指定されている条件のチェックを行います。
     /// </summary>
     /// <param name="criterion">criteria全体</param>
     /// <param name="path">"criteria"文字列</param>
@@ -114,10 +114,10 @@ public static class CriteriaValidator
     /// <summary>
     /// 病名/検査/処方 code値のnullチェック、code値が64文字以内か確認する。
     /// </summary>
-    /// <param name="code"></param>
-    /// <param name="label"></param>
-    /// <param name="path"></param>
-    /// <param name="errors"></param>
+    /// <param name="code">病名/検索/処方のコード値</param>
+    /// <param name="label">病名:"病名", 検査:"検査項目", 処方:"処方薬"</param>
+    /// <param name="path">"criteria"文字列</param>
+    /// <param name="errors">エラーを格納するためのリスト</param>
     private static void RequireCode(string? code, string label, string path, Dictionary<string, List<string>> errors)
     {
         if (string.IsNullOrWhiteSpace(code))
