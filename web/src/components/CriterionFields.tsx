@@ -19,7 +19,6 @@ type Props = {
   onChange: (node: LeafNode) => void
 }
 
-
 /** 条件の種類ごとの入力欄 */
 export function CriterionFields({ node, onChange }: Props) {
   switch (node.type) {
@@ -75,10 +74,10 @@ function AgeFields({ node, onChange }: { node: AgeNode; onChange: (n: AgeNode) =
 // ---- コードを選ぶプルダウン ----
 
 export function CodeSelect({ lookup, value, onChange }: { lookup: Lookup; value: string; onChange: (code: string) => void }) {
-  const { data, isPending, error } = useLookup(lookup);
+  const { data, isPending, error } = useLookup(lookup)
 
   const known = data?.some((item) => item.code === value) ?? false
-  const unknown = useLookupCode(lookup, value, !!value && !isPending && !known);
+  const unknown = useLookupCode(lookup, value, !!value && !isPending && !known)
 
   if (error) return <span className="error">一覧を取得できませんでした</span>
 

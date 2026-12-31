@@ -15,7 +15,7 @@ public static class CriteriaValidator
     public const int MaxNodes = 50;
 
     /// <summary>
-    /// criteriaにおいて、抽出条件として指定している条件の数を確認する。
+    /// criteriaにおいて、抽出条件をチェックする。
     /// </summary>
     /// <param name="root">criteria全体</param>
     /// <returns>条件チェックで発見したエラーを辞書にまとめたものを返す。</returns>
@@ -36,10 +36,10 @@ public static class CriteriaValidator
 
     #region criteriaで指定されている条件のチェック処理 
     /// <summary>
-    /// criteriaで指定されている条件のチェックを行います。
+    /// criteriaで指定されている条件を１つずつチェックを行います。
     /// </summary>
-    /// <param name="criterion">criteria全体</param>
-    /// <param name="path">"criteria"文字列</param>
+    /// <param name="criterion">criteriaで指定した条件のうちの1つ</param>
+    /// <param name="path">"条件の場所を表す文字列</param>
     /// <param name="depth">criteriaの階層の深さ。既定値:1</param>
     /// <param name="isRoot">criteriaのルートパスかどうか（ルートパス:true, ルートパスでない:false）</param>
     /// <param name="errors">エラーを格納するためのリスト</param>
@@ -114,7 +114,7 @@ public static class CriteriaValidator
     /// <summary>
     /// 病名/検査/処方 code値のnullチェック、code値が64文字以内か確認する。
     /// </summary>
-    /// <param name="code">病名/検索/処方のコード値</param>
+    /// <param name="code">病名/検査/処方のコード値</param>
     /// <param name="label">病名:"病名", 検査:"検査項目", 処方:"処方薬"</param>
     /// <param name="path">"criteria"文字列</param>
     /// <param name="errors">エラーを格納するためのリスト</param>
