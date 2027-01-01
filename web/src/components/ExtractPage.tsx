@@ -76,17 +76,14 @@ export function ExtractPage({ canViewPatients }: Props) {
       <section className="panel">
         <div className="panel-header">
           <h2>抽出条件</h2>
-          <button type="button" className="secondary small" onClick={() => setDraft(createSample())}>
-            サンプル条件を読み込む
-          </button>
-          <button
-            type="button"
-            className="secondary small"
-            onClick={() => setSaveOpen(true)}
-            disabled={problems.size > 0 || draft.children.length === 0}
-          >
-            条件を保存
-          </button>
+          <div className="header-buttons">
+            <button type="button" className="secondary small" onClick={() => setDraft(createSample())}>
+              サンプル条件を読み込む
+            </button>
+            <button type="button" className="secondary small" onClick={() => setSaveOpen(true)} disabled={problems.size > 0 || draft.children.length === 0}>
+              条件を保存
+            </button>
+          </div>
           {saveOpen && (
             <TemplateSaveDialog
               open

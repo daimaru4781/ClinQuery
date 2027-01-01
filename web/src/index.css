@@ -975,3 +975,8 @@ input.tiny {
 .template-dialog .actions {
   margin-top: 4px;
 }
+
+.header-buttons {
+  display: flex;
+  gap: 8px;
+}
