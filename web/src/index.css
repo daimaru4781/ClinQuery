@@ -909,3 +909,74 @@ input.tiny {
 .export-panel .notice {
   margin: 12px 0 0;
 }
+
+/* ---- 条件テンプレート ---- */
+
+.template-dialog {
+  width: min(520px, calc(100vw - 32px));
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+}
+
+/* 開いているときに、ダイアログの後ろを暗くする */
+.template-dialog::backdrop {
+  background: rgb(31 41 51 / 0.45);
+}
+
+.template-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.template-dialog h2 {
+  margin: 0;
+}
+
+/* 名前・説明の欄：見出しを上、入力欄を下に並べる */
+.template-dialog label:not(.inline-check):not(.radio) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.template-dialog input:not([type='checkbox']):not([type='radio']),
+.template-dialog textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.template-dialog textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.template-dialog .radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.template-dialog .actions {
+  margin-top: 4px;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 8px;
+}
