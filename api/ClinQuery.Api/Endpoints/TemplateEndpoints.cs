@@ -5,6 +5,7 @@ using ClinQuery.Api.Models;
 using System.Globalization;
 using System.Security.Claims;
 using ClinQuery.Api.Templates;
+using System.Text.Json;
 
 namespace ClinQuery.Api.Endpoints;
 
@@ -13,6 +14,13 @@ public static class TemplateEndpoints
 
     public static IEndpointRouteBuilder MapTemplateEndpoints(this IEndpointRouteBuilder app)
     {
+        // 段階2:保存済みのテンプレートを取得し、一覧表示する
+        app.MapGet("/api/criteria-templates", (
+            ClaimsPrincipal principal,
+            TemplateRepository repository,
+            CancellationToken ct) => GetAllForOwnerAsync(principal, repository, ct))
+            .RequireAuthorization(Policies.CanViewStats);
+        
         // 段階1:今の条件をテンプレートとして保存する
         app.MapPost("/api/criteria-templates", (
             SaveTemplateRequest request,
@@ -23,6 +31,8 @@ public static class TemplateEndpoints
             CancellationToken ct) => CreateAsync(request, principal, repository, lookups, audit, ct))
             .RequireAuthorization(Policies.CanViewStats);
 
+
+
         return app;
     }
 
@@ -30,12 +40,12 @@ public static class TemplateEndpoints
     /// <summary>
     /// POST /api/criteria-templates
     /// </summary>
-    /// <param name="request"></param>
-    /// <param name="principal"></param>
-    /// <param name="repository"></param>
-    /// <param name="lookups"></param>
-    /// <param name="audit"></param>
-    /// <param name="ct"></param>
+    /// <param name="request">保存するテンプレートの情報</param>
+    /// <param name="principal">認証されたユーザーの情報</param>
+    /// <param name="repository">TemplateRepositoryのインスタンス</param>
+    /// <param name="lookups">LookupRepositoryのインスタンス</param>
+    /// <param name="audit">AuditLogのインスタンス</param>
+    /// <param name="ct">キャンセルトークン</param>
     /// <returns></returns>
     private static async Task<IResult> CreateAsync(
         SaveTemplateRequest request,
@@ -133,7 +143,11 @@ public static class TemplateEndpoints
     #endregion
 
     #region 同じ人の中で名前が重複したときの応答（409）
-    /// <summary>同じ人の中で名前が重複したときの応答（409）。</summary>
+    /// <summary>
+    /// 同じ人の中で名前が重複したときの応答（409）。
+    /// </summary>
+    /// <param name="name">同じ人の中で重複した名前</param>
+    /// <returns>409 Conflict</returns>
     private static IResult DuplicateName(string name) =>
         Results.ValidationProblem(
             new Dictionary<string, string[]>
@@ -141,5 +155,46 @@ public static class TemplateEndpoints
                 ["name"] = [$"同じ名前のテンプレートがすでにあります:「{name}」"],
             },
             statusCode: StatusCodes.Status409Conflict);
+    #endregion
+
+    #region GET /api/criteria-templates処理
+    /// <summary>
+    /// GET /api/criteria-templates
+    /// </summary>
+    /// <param name="principal">認証されたユーザーの情報</param>
+    /// <param name="repository">TemplateRepositoryのインスタンス</param>
+    /// <param name="ct">キャンセルトークン</param>
+    /// <returns></returns>
+    private static async Task<IResult> GetAllForOwnerAsync(
+        ClaimsPrincipal principal,
+        TemplateRepository repository,
+        CancellationToken ct)
+    {
+        var ownerUserId = long.Parse(
+            principal.FindFirst(ClaimTypes.NameIdentifier)!.Value, CultureInfo.InvariantCulture);
+        var role = principal.FindFirst(ClaimTypes.Role)?.Value;
+
+        // 作成者のテンプレートをすべて取得する。
+        var templates = await repository.GetAllForOwnerAsync(ownerUserId, ct);
+
+        // レスポンスを作成する。
+        var response = templates.Select(t => new CriteriaTemplateResponse(
+            t.Id,
+            t.Name,
+            t.Description,
+            t.IsShared,
+            IsMine: t.OwnerUserId == ownerUserId,
+            CanEdit: TemplateRules.CanEdit(t.OwnerUserId, ownerUserId),
+            CanDelete: TemplateRules.CanDelete(t.OwnerUserId, t.IsShared, ownerUserId, role),
+            t.OwnerUserName,
+            t.OwnerDisplayName,
+            JsonSerializer.Deserialize<Criterion>(t.Criteria, repository.JsonOptions)!,
+            JsonSerializer.Deserialize<Dictionary<string, string>>(t.CodeLabels, repository.JsonOptions),
+            t.Version,
+            t.UpdatedAt
+        )).ToList();
+
+        return Results.Ok(response);
+    }
     #endregion
 }

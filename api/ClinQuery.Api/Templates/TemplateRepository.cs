@@ -7,8 +7,9 @@ namespace ClinQuery.Api.Templates;
 
 public sealed class TemplateRepository(NpgsqlDataSource dataSource)
 {
-
-    /// <summary>保存・上書きのあとに DB から返ってくる値</summary>
+    /// <summary>
+    /// 保存・上書きのあとに DB から返ってくる値
+    /// </summary>
     public sealed class SavedTemplate
     {
         public long Id { get; set; }
@@ -17,9 +18,43 @@ public sealed class TemplateRepository(NpgsqlDataSource dataSource)
         public DateTime UpdatedAt { get; set; }
     }
 
-    // 抽出条件は画面から届いたときと同じ形（"type" 付き）で保存する
-    private static readonly JsonSerializerOptions JsonOptions = JsonConfig.CreateWebOptions();
+    public sealed class CriteriaTemplateResponse
+    {
+        public long Id { get; set; }
+        public string Name { get; set; } = null!;
+        public string Description { get; set; } = null!;
+        public bool IsShared { get; set; }
+        public string OwnerUserName { get; set; } = null!;
+        public string OwnerDisplayName { get; set; } = null!;
+        public string Criteria { get; set; } = null!;
+        public string CodeLabels { get; set; } = null!;
+        public int Version { get; set; }
+        public DateTime UpdatedAt { get; set; }
+        public long OwnerUserId { get; set; } // レスポンスには出さないが、isMine・canEdit・canDelete の計算に使う
+    }
 
+    /// <summary>
+    /// 抽出条件は画面から届いたときと同じ形（"type" 付き）で保存する
+    /// </summary>
+    public readonly JsonSerializerOptions JsonOptions = JsonConfig.CreateWebOptions();
+
+    #region SQLを実行する
+    /// <summary>
+    /// SQLを実行する
+    /// </summary>
+    /// <typeparam name="T">データ型</typeparam>
+    /// <param name="sql">SQL文</param>
+    /// <param name="parameters">パラメータ</param>
+    /// <param name="ct">キャンセルトークン</param>
+    /// <returns>SQLの実行結果</returns>
+    private async Task<IEnumerable<T>> ExecuteSqlQueryAsync<T>(string sql, object parameters, CancellationToken ct)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(ct);
+        return await connection.QueryAsync<T>(new CommandDefinition(sql, parameters, cancellationToken: ct));
+    }
+    #endregion
+
+    #region 作成者のテンプレートの件数と、同じ名前のテンプレートがあるかを取得する。
     /// <summary>
     /// 作成者のテンプレートの件数と、同じ名前のテンプレートがあるかを取得する。
     /// </summary>
@@ -47,11 +82,12 @@ public sealed class TemplateRepository(NpgsqlDataSource dataSource)
             owner_user_id = @OwnerUserId
         """;
 
-        await using var connection = await dataSource.OpenConnectionAsync(ct);
-        return await connection.QuerySingleAsync<(long, bool)>(new CommandDefinition(
-            sql, new { OwnerUserId = ownerUserId, NameKey = nameKey, ExcludeId = excludeId }, cancellationToken: ct));
+        return await ExecuteSqlQueryAsync<(long, bool)>(sql, new { OwnerUserId = ownerUserId, NameKey = nameKey, ExcludeId = excludeId }, ct)
+            .ContinueWith(t => t.Result.Single(), ct);
     }
+    #endregion
 
+    #region criterial_templatesテーブルにテンプレート情報をインサートします。
     /// <summary>
     /// criterial_templatesテーブルにテンプレート情報をインサートします。
     /// </summary>
@@ -116,4 +152,45 @@ public sealed class TemplateRepository(NpgsqlDataSource dataSource)
             return null;
         }
     }
+    #endregion
+
+    #region 作成者のテンプレートをすべて取得する。
+    /// <summary>
+    /// 作成者のテンプレートをすべて取得する。
+    /// </summary>
+    /// <param name="ownerUserId">作成者のユーザーID</param>
+    /// <param name="ct">キャンセルトークン</param>
+    /// <returns>実行結果</returns>
+    public async Task<IEnumerable<CriteriaTemplateResponse>> GetAllForOwnerAsync(long ownerUserId, CancellationToken ct)
+    {
+        // SQL文を作成する。
+        // isMine, canEdit, canDelete は、レスポンスには出さないが、フロントエンドでの表示制御に使うために取得する。
+        var sql = """
+            SELECT
+                t.id,
+                t.name,
+                t.description,
+                t.is_shared,
+                u.user_name    AS owner_user_name,
+                u.display_name AS owner_display_name,
+                t.criteria, 
+                t.code_labels,
+                t.version,
+                t.updated_at,
+                t.owner_user_id     -- レスポンスには出さないが、isMine・canEdit・canDelete の計算に使う
+            FROM 
+                criteria_templates t
+            JOIN app_users u 
+                ON u.id = t.owner_user_id
+            WHERE 
+                t.owner_user_id = @UserId OR t.is_shared
+            ORDER BY
+                (t.owner_user_id = @UserId) DESC,                                  -- 自分のものを先に
+                CASE WHEN t.owner_user_id = @UserId THEN t.updated_at END DESC,          -- 自分のものは新しい順
+                t.name_key                                                         -- 共有のものは名前順
+            """;
+
+        return await ExecuteSqlQueryAsync<CriteriaTemplateResponse>(sql, new { UserId = ownerUserId }, ct);
+    }
+    #endregion
 }

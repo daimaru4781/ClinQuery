@@ -1,4 +1,5 @@
 using System.Text;
+using ClinQuery.Api.Auth;
 using ClinQuery.Api.Models;
 
 namespace ClinQuery.Api.Templates;
@@ -15,6 +16,7 @@ public static class TemplateRules
     /// <summary>1人が保存できるテンプレートの上限。</summary>
     public const int MaxTemplatesPerUser = 100;
 
+    #region 入力値のチェック
     /// <summary>
     /// 入力値に異常がないか確認する。
     /// </summary>
@@ -43,7 +45,9 @@ public static class TemplateRules
 
         return problems;
     }
+    #endregion
 
+    #region 条件の木から、病名・検査・処方のコードを種類ごとに取り出す（入れ子・除外の中も）。
     public sealed record CodeRefs(
     IReadOnlySet<string> Conditions, IReadOnlySet<string> Observations, IReadOnlySet<string> Medications);
 
@@ -80,14 +84,18 @@ public static class TemplateRules
         if (root is not null) Walk(root);
         return new CodeRefs(conditions, observations, medications);
     }
+    #endregion
 
+    #region 同じ人の中で名前が重複していないか確認する。
     /// <summary>
     /// 名前の重複を判定するためにそろえる（NFKC 正規化・前後の空白除去・小文字化）。
     /// 結果は criteria_templates.name_key に保存する。
     /// </summary>
     public static string NormalizeName(string? name) =>
         (name ?? "").Normalize(NormalizationForm.FormKC).Trim().ToLowerInvariant();
+    #endregion
 
+    #region same_key（正規化済みのテンプレート名）が重複していないか確認する。
     /// <summary>
     /// 病名/検査/処方データをもとにlabel_code（code:description）を作成する。
     /// 完成系
@@ -113,4 +121,12 @@ public static class TemplateRules
 
         return labels;
     }
+    #endregion
+
+    #region 承認権限の判定
+    public static bool CanEdit(long ownerUserId, long userId) => ownerUserId == userId;
+
+    public static bool CanDelete(long ownerUserId, bool isShared, long userId, string role) =>
+        ownerUserId == userId || (isShared && role == Roles.Admin);
+    #endregion
 }
