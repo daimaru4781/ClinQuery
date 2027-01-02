@@ -18,6 +18,36 @@ public sealed class TemplateRepository(NpgsqlDataSource dataSource)
         public DateTime UpdatedAt { get; set; }
     }
 
+    // DB の1行をそのまま受け取る（Dapper が値を入れるので set が要る。jsonb は文字列）
+    private sealed class TemplateDbRow
+    {
+        public long Id { get; set; }
+        public long OwnerUserId { get; set; }
+        public string OwnerUserName { get; set; } = "";
+        public string OwnerDisplayName { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Description { get; set; } = "";
+        public bool IsShared { get; set; }
+        public string Criteria { get; set; } = "";
+        public string CodeLabels { get; set; } = "{}";
+        public int Version { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    // リポジトリが外に返す形（jsonb は読み戻し済み）
+    public sealed record TemplateRow(
+        long Id,
+        long OwnerUserId,
+        string OwnerUserName,
+        string OwnerDisplayName,
+        string Name,
+        string Description,
+        bool IsShared,
+        Criterion Criteria,
+        IReadOnlyDictionary<string, string> CodeLabels,
+        int Version,
+        DateTime UpdatedAt);
+
     public sealed class CriteriaTemplateResponse
     {
         public long Id { get; set; }
@@ -26,8 +56,8 @@ public sealed class TemplateRepository(NpgsqlDataSource dataSource)
         public bool IsShared { get; set; }
         public string OwnerUserName { get; set; } = null!;
         public string OwnerDisplayName { get; set; } = null!;
-        public string Criteria { get; set; } = null!;
-        public string CodeLabels { get; set; } = null!;
+        public Criterion Criteria { get; set; } = null!;
+        public Dictionary<string, string> CodeLabels { get; set; } = [];
         public int Version { get; set; }
         public DateTime UpdatedAt { get; set; }
         public long OwnerUserId { get; set; } // レスポンスには出さないが、isMine・canEdit・canDelete の計算に使う
@@ -36,7 +66,7 @@ public sealed class TemplateRepository(NpgsqlDataSource dataSource)
     /// <summary>
     /// 抽出条件は画面から届いたときと同じ形（"type" 付き）で保存する
     /// </summary>
-    public readonly JsonSerializerOptions JsonOptions = JsonConfig.CreateWebOptions();
+    public static readonly JsonSerializerOptions JsonOptions = JsonConfig.CreateWebOptions();
 
     #region SQLを実行する
     /// <summary>
@@ -82,8 +112,8 @@ public sealed class TemplateRepository(NpgsqlDataSource dataSource)
             owner_user_id = @OwnerUserId
         """;
 
-        return await ExecuteSqlQueryAsync<(long, bool)>(sql, new { OwnerUserId = ownerUserId, NameKey = nameKey, ExcludeId = excludeId }, ct)
-            .ContinueWith(t => t.Result.Single(), ct);
+        return (await ExecuteSqlQueryAsync<(long, bool)>(sql,
+                new { OwnerUserId = ownerUserId, NameKey = nameKey, ExcludeId = excludeId }, ct)).Single();
     }
     #endregion
 
@@ -154,17 +184,16 @@ public sealed class TemplateRepository(NpgsqlDataSource dataSource)
     }
     #endregion
 
-    #region 作成者のテンプレートをすべて取得する。
+    #region 自分のものと共有されたテンプレートをすべて取得する。
     /// <summary>
-    /// 作成者のテンプレートをすべて取得する。
+    /// 自分のものと共有されたテンプレートをすべて取得する。
     /// </summary>
-    /// <param name="ownerUserId">作成者のユーザーID</param>
+    /// <param name="userId">ユーザーID</param>
     /// <param name="ct">キャンセルトークン</param>
     /// <returns>実行結果</returns>
-    public async Task<IEnumerable<CriteriaTemplateResponse>> GetAllForOwnerAsync(long ownerUserId, CancellationToken ct)
+    public async Task<IEnumerable<TemplateRow>> ListVisibleAsync(long userId, CancellationToken ct)
     {
         // SQL文を作成する。
-        // isMine, canEdit, canDelete は、レスポンスには出さないが、フロントエンドでの表示制御に使うために取得する。
         var sql = """
             SELECT
                 t.id,
@@ -190,7 +219,21 @@ public sealed class TemplateRepository(NpgsqlDataSource dataSource)
                 t.name_key                                                         -- 共有のものは名前順
             """;
 
-        return await ExecuteSqlQueryAsync<CriteriaTemplateResponse>(sql, new { UserId = ownerUserId }, ct);
+        // リポジトリの中で、DB の文字列を読み戻してから返す
+        var rows = await ExecuteSqlQueryAsync<TemplateDbRow>(sql, new { UserId = userId }, ct);
+        return rows.Select(r => new TemplateRow(
+            r.Id,
+            r.OwnerUserId,
+            r.OwnerUserName,
+            r.OwnerDisplayName,
+            r.Name,
+            r.Description,
+            r.IsShared,
+            JsonSerializer.Deserialize<Criterion>(r.Criteria, JsonOptions)!,
+            JsonSerializer.Deserialize<Dictionary<string, string>>(r.CodeLabels, JsonOptions) ?? [],
+            r.Version,
+            r.UpdatedAt
+        )).ToList();
     }
     #endregion
 }

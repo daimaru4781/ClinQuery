@@ -86,7 +86,7 @@ public static class TemplateRules
     }
     #endregion
 
-    #region 同じ人の中で名前が重複していないか確認する。
+    #region 名前のそろえ方
     /// <summary>
     /// 名前の重複を判定するためにそろえる（NFKC 正規化・前後の空白除去・小文字化）。
     /// 結果は criteria_templates.name_key に保存する。
@@ -95,7 +95,7 @@ public static class TemplateRules
         (name ?? "").Normalize(NormalizationForm.FormKC).Trim().ToLowerInvariant();
     #endregion
 
-    #region same_key（正規化済みのテンプレート名）が重複していないか確認する。
+    #region code_labels を作る処理
     /// <summary>
     /// 病名/検査/処方データをもとにlabel_code（code:description）を作成する。
     /// 完成系
@@ -123,10 +123,11 @@ public static class TemplateRules
     }
     #endregion
 
-    #region 承認権限の判定
+    #region 操作できるかの判定
     public static bool CanEdit(long ownerUserId, long userId) => ownerUserId == userId;
 
-    public static bool CanDelete(long ownerUserId, bool isShared, long userId, string role) =>
+    public static bool CanDelete(long ownerUserId, bool isShared, long userId, string? role) =>
+        role is Roles.Admin ||
         ownerUserId == userId || (isShared && role == Roles.Admin);
     #endregion
 }

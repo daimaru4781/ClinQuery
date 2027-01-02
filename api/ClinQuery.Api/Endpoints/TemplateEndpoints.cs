@@ -11,7 +11,6 @@ namespace ClinQuery.Api.Endpoints;
 
 public static class TemplateEndpoints
 {
-
     public static IEndpointRouteBuilder MapTemplateEndpoints(this IEndpointRouteBuilder app)
     {
         // 段階2:保存済みのテンプレートを取得し、一覧表示する
@@ -20,7 +19,7 @@ public static class TemplateEndpoints
             TemplateRepository repository,
             CancellationToken ct) => GetAllForOwnerAsync(principal, repository, ct))
             .RequireAuthorization(Policies.CanViewStats);
-        
+
         // 段階1:今の条件をテンプレートとして保存する
         app.MapPost("/api/criteria-templates", (
             SaveTemplateRequest request,
@@ -30,8 +29,6 @@ public static class TemplateEndpoints
             AuditLog audit,
             CancellationToken ct) => CreateAsync(request, principal, repository, lookups, audit, ct))
             .RequireAuthorization(Policies.CanViewStats);
-
-
 
         return app;
     }
@@ -170,12 +167,12 @@ public static class TemplateEndpoints
         TemplateRepository repository,
         CancellationToken ct)
     {
-        var ownerUserId = long.Parse(
+        var userId = long.Parse(
             principal.FindFirst(ClaimTypes.NameIdentifier)!.Value, CultureInfo.InvariantCulture);
         var role = principal.FindFirst(ClaimTypes.Role)?.Value;
 
-        // 作成者のテンプレートをすべて取得する。
-        var templates = await repository.GetAllForOwnerAsync(ownerUserId, ct);
+        // 自分のものと共有されたテンプレートをすべて取得する。
+        var templates = await repository.ListVisibleAsync(userId, ct);
 
         // レスポンスを作成する。
         var response = templates.Select(t => new CriteriaTemplateResponse(
@@ -183,13 +180,13 @@ public static class TemplateEndpoints
             t.Name,
             t.Description,
             t.IsShared,
-            IsMine: t.OwnerUserId == ownerUserId,
-            CanEdit: TemplateRules.CanEdit(t.OwnerUserId, ownerUserId),
-            CanDelete: TemplateRules.CanDelete(t.OwnerUserId, t.IsShared, ownerUserId, role),
+            IsMine: t.OwnerUserId == userId,
+            CanEdit: TemplateRules.CanEdit(t.OwnerUserId, userId),
+            CanDelete: TemplateRules.CanDelete(t.OwnerUserId, t.IsShared, userId, role),
             t.OwnerUserName,
             t.OwnerDisplayName,
-            JsonSerializer.Deserialize<Criterion>(t.Criteria, repository.JsonOptions)!,
-            JsonSerializer.Deserialize<Dictionary<string, string>>(t.CodeLabels, repository.JsonOptions),
+            t.Criteria,
+            t.CodeLabels,
             t.Version,
             t.UpdatedAt
         )).ToList();
