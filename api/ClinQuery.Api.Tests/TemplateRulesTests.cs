@@ -145,6 +145,7 @@ public class TemplateRulesTests
     [InlineData(1, true, 1, null, true)]       // 自分の共有テンプレートは削除できる
     [InlineData(1, true, 2, null, false)]      // 他人の共有テンプレートは削除できない
     [InlineData(1, true, 2, Roles.Admin, true)]   // 他人の共有テンプレートは管理者が削除できる
+    [InlineData(1, false, 2, Roles.Admin, false)]   // 他人の共有していないテンプレートは、管理者も削除できない
     public void 削除できるかの判定(long ownerUserId, bool isShared, long userId, string? role, bool expected)
     {
         Assert.Equal(expected, TemplateRules.CanDelete(ownerUserId, isShared, userId, role));

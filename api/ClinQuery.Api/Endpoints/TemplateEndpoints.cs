@@ -5,7 +5,6 @@ using ClinQuery.Api.Models;
 using System.Globalization;
 using System.Security.Claims;
 using ClinQuery.Api.Templates;
-using System.Text.Json;
 
 namespace ClinQuery.Api.Endpoints;
 

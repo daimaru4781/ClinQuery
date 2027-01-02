@@ -46,27 +46,13 @@ public sealed class TemplateRepository(NpgsqlDataSource dataSource)
         Criterion Criteria,
         IReadOnlyDictionary<string, string> CodeLabels,
         int Version,
-        DateTime UpdatedAt);
-
-    public sealed class CriteriaTemplateResponse
-    {
-        public long Id { get; set; }
-        public string Name { get; set; } = null!;
-        public string Description { get; set; } = null!;
-        public bool IsShared { get; set; }
-        public string OwnerUserName { get; set; } = null!;
-        public string OwnerDisplayName { get; set; } = null!;
-        public Criterion Criteria { get; set; } = null!;
-        public Dictionary<string, string> CodeLabels { get; set; } = [];
-        public int Version { get; set; }
-        public DateTime UpdatedAt { get; set; }
-        public long OwnerUserId { get; set; } // レスポンスには出さないが、isMine・canEdit・canDelete の計算に使う
-    }
+        DateTime UpdatedAt
+    );
 
     /// <summary>
     /// 抽出条件は画面から届いたときと同じ形（"type" 付き）で保存する
     /// </summary>
-    public static readonly JsonSerializerOptions JsonOptions = JsonConfig.CreateWebOptions();
+    private static readonly JsonSerializerOptions JsonOptions = JsonConfig.CreateWebOptions();
 
     #region SQLを実行する
     /// <summary>

@@ -127,7 +127,6 @@ public static class TemplateRules
     public static bool CanEdit(long ownerUserId, long userId) => ownerUserId == userId;
 
     public static bool CanDelete(long ownerUserId, bool isShared, long userId, string? role) =>
-        role is Roles.Admin ||
-        ownerUserId == userId || (isShared && role == Roles.Admin);
+        ownerUserId == userId || (isShared && role is Roles.Admin);
     #endregion
 }
