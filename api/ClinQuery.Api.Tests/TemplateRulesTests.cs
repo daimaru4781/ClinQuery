@@ -1,3 +1,4 @@
+using ClinQuery.Api.Auth;
 using ClinQuery.Api.Models;
 using ClinQuery.Api.Templates;
 
@@ -127,5 +128,26 @@ public class TemplateRulesTests
                 ["observation:4548-4"] = "HbA1c",
             },
             labels);
+    }
+
+    // ---- 操作できるかの判定 ----
+    [Fact]
+    public void 自分のテンプレートは編集できる()
+    {
+        Assert.True(TemplateRules.CanEdit(ownerUserId: 1, userId: 1));
+        Assert.False(TemplateRules.CanEdit(ownerUserId: 1, userId: 2));
+    }
+
+    // 自分のテンプレートは削除できる。共有テンプレートは管理者が削除できる。
+    [Theory]
+    [InlineData(1, false, 1, null, true)]      // 自分のテンプレートは削除できる
+    [InlineData(1, false, 2, null, false)]     // 他人のテンプレートは削除できない
+    [InlineData(1, true, 1, null, true)]       // 自分の共有テンプレートは削除できる
+    [InlineData(1, true, 2, null, false)]      // 他人の共有テンプレートは削除できない
+    [InlineData(1, true, 2, Roles.Admin, true)]   // 他人の共有テンプレートは管理者が削除できる
+    [InlineData(1, false, 2, Roles.Admin, false)]   // 他人の共有していないテンプレートは、管理者も削除できない
+    public void 削除できるかの判定(long ownerUserId, bool isShared, long userId, string? role, bool expected)
+    {
+        Assert.Equal(expected, TemplateRules.CanDelete(ownerUserId, isShared, userId, role));
     }
 }
